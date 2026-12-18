@@ -1,15 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
-import Stats from '../components/Stats.astro';
-import About from '../components/About.astro';
 import Team from '../components/Team.astro';
 import Specialties from '../components/Specialties.astro';
 import Technologies from '../components/Technologies.astro';
-import Treatments from '../components/Treatments.astro';
 import Values from '../components/Values.astro';
 import Conseils from '../components/Conseils.astro';
-import Urgences from '../components/Urgences.astro';
 import Contact from '../components/Contact.astro';
 import { getSettings } from '../lib/content';
 
@@ -38,18 +34,14 @@ const jsonLd = {
 
 <Base
   title="Dentiste Marseille | Cabinet dentaire SuperDent"
-  description="Cabinet dentaire SuperDent à Marseille : implantologie, orthodontie, esthétique, parodontologie, pédodontie. Prenez rendez-vous en ligne."
+  description="Cabinet dentaire SuperDent à Marseille : implantologie, orthodontie, esthétique, parodontologie, pédodontie. Prenez rendez-vous."
   jsonLd={jsonLd}
 >
   <Hero />
-  <Stats />
-  <About />
   <Team />
-  <Specialties />
   <Technologies />
-  <Treatments />
+  <Specialties />
   <Values />
   <Conseils />
-  <Urgences />
   <Contact />
 </Base>

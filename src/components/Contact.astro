@@ -4,13 +4,11 @@ import Button from './Button.astro';
 import { getSettings } from '../lib/content';
 
 const settings = await getSettings();
-const field =
-  'w-full rounded-2xl border border-navy/10 bg-white/80 px-4 py-3.5 text-base outline-none transition placeholder:text-navy/35 focus:border-royal focus:ring-4 focus:ring-sky/25';
 ---
 
 <section id="contact" class="scroll-mt-24 py-24 sm:py-32">
   <div class="mx-auto max-w-7xl px-5 sm:px-8">
-    <SectionHead eyebrow="Accès & contact" title="Venez nous rencontrer." />
+    <SectionHead eyebrow="Contact & Urgences" title="Venez nous rencontrer." />
 
     <div class="mt-14 grid gap-6 lg:grid-cols-2">
       <div data-reveal class="grid gap-6">
@@ -43,41 +41,31 @@ const field =
         </div>
       </div>
 
-      <form data-reveal data-delay="0.1" data-demo-form class="glass rounded-[2rem] p-8 sm:p-10" action="#" method="post">
-        <h3 class="text-2xl font-semibold tracking-tight">Contactez-nous</h3>
-        <p class="mt-2 text-sm text-navy/65">
-          Pour une urgence, appelez le <a class="font-semibold text-royal" href={settings.phoneHref}>{settings.phone}</a>.
-          Merci de ne pas transmettre d'informations médicales par ce formulaire.
+      <div id="urgences" data-reveal data-delay="0.1" class="scroll-mt-24 relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#fbf1ec] to-[#f4dfd5] p-8 ring-1 ring-copper/20 sm:p-10">
+        <p class="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em] text-copper">
+          <span class="size-2 animate-pulse-ring rounded-full bg-copper"></span>Urgences dentaires
         </p>
-        <div class="mt-6 grid gap-4">
-          <div class="grid gap-4 sm:grid-cols-2">
-            <label class="grid gap-1.5 text-sm font-medium">Nom<input class={field} type="text" name="nom" autocomplete="name" required placeholder="Votre nom" /></label>
-            <label class="grid gap-1.5 text-sm font-medium">Téléphone<input class={field} type="tel" name="tel" autocomplete="tel" placeholder="06 00 00 00 00" /></label>
-          </div>
-          <label class="grid gap-1.5 text-sm font-medium">E-mail<input class={field} type="email" name="email" autocomplete="email" required placeholder="vous@exemple.fr" /></label>
-          <label class="grid gap-1.5 text-sm font-medium">Message<textarea class={field} name="message" rows="4" required placeholder="Comment pouvons-nous vous aider ?"></textarea></label>
-          <label class="flex items-start gap-3 text-xs leading-relaxed text-navy/65">
-            <input type="checkbox" required class="mt-0.5 size-4 accent-royal" />
-            J'accepte que ces informations soient utilisées pour répondre à ma demande. (Texte RGPD à rédiger avec le cabinet.)
-          </label>
-          <button
-            type="submit"
-            class="rounded-full bg-gradient-to-b from-royal to-navy px-6 py-3.5 font-semibold text-white shadow-[0_14px_30px_-10px_rgba(39,89,165,0.7)] transition hover:-translate-y-0.5"
-          >
-            Envoyer
-          </button>
-          <p data-demo-note hidden class="rounded-2xl bg-sky/15 px-4 py-3 text-sm text-royal">Formulaire de démonstration : l'envoi sera branché ultérieurement.</p>
+        <h3 class="mt-4 text-3xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-4xl">Une urgence&nbsp;? <span class="whitespace-nowrap">Appelez-nous.</span></h3>
+        <p class="mt-4 text-navy/70">
+          En cas de traumatisme dentaire ou d'urgence orthodontique, contactez le cabinet au plus tôt. Si nous sommes absents, rapprochez-vous du service d'odontologie ou de stomatologie de l'hôpital le plus proche.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <Button href={settings.phoneHref} variant="copper" arrow={false}>Appeler le {settings.phone}</Button>
+          <Button href={settings.gardeUrl} variant="ghost" external>Service de garde (dimanche et jours fériés)</Button>
         </div>
-      </form>
+
+        <div class="mt-8 grid gap-4">
+          <div class="rounded-3xl bg-white/70 p-6">
+            <h4 class="font-semibold tracking-tight">Dent expulsée</h4>
+            <p class="mt-1 text-sm text-navy/70">Récupérer la dent sans la nettoyer et la conserver dans du sérum physiologique ou du lait (sinon, dans la salive).</p>
+          </div>
+          <div class="rounded-3xl bg-white/70 p-6">
+            <h4 class="font-semibold tracking-tight">Dent déplacée</h4>
+            <p class="mt-1 text-sm text-navy/70">Replacer la dent correctement avec la pression des doigts, puis contacter le cabinet sans attendre.</p>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<script>
-  const form = document.querySelector<HTMLFormElement>('[data-demo-form]');
-  const note = form?.querySelector<HTMLElement>('[data-demo-note]');
-  form?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (note) note.hidden = false;
-  });
-</script>
