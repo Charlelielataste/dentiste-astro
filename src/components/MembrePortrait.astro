@@ -1,0 +1,41 @@
+---
+/** Portrait 4:5 d'un membre : la photo Sanity si elle existe, sinon un aplat dégradé avec les initiales. */
+import Glass from './Glass.astro';
+import type { Membre } from '../data/content';
+
+interface Props {
+  membre: Membre;
+  /** Varie la teinte du dégradé de repli. */
+  index?: number;
+  class?: string;
+  loading?: 'lazy' | 'eager';
+}
+
+const { membre, index = 0, class: className, loading = 'lazy' } = Astro.props;
+
+const tints = ['from-sky/70 to-royal', 'from-mist to-ocean', 'from-royal/80 to-navy', 'from-sky/60 to-ocean'];
+const initiales = [membre.prenom, membre.nom]
+  .filter(Boolean)
+  .map((p) => p[0])
+  .join('');
+---
+
+<div class:list={['relative aspect-[4/5] overflow-hidden', !membre.photo && ['bg-gradient-to-br', tints[index % tints.length]], className]}>
+  {membre.photo ? (
+    <img
+      src={membre.photo.src}
+      alt={membre.photo.alt}
+      width="800"
+      height="1000"
+      loading={loading}
+      decoding="async"
+      class="size-full object-cover transition duration-700 group-hover:scale-105"
+    />
+  ) : (
+    <>
+      <Glass kind="tooth" shadow={false} class="absolute -right-6 -top-4 w-2/3 opacity-30 transition duration-700 group-hover:rotate-6 group-hover:scale-110" />
+      <span aria-hidden="true" class="absolute bottom-3 left-4 text-6xl font-semibold tracking-[-0.04em] text-white/90">{initiales}</span>
+      <span class="absolute right-3 top-3 rounded-full bg-white/80 px-2.5 py-1 text-[0.7rem] font-medium text-navy">Photo à venir</span>
+    </>
+  )}
+</div>

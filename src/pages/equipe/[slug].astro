@@ -1,0 +1,92 @@
+---
+import Base from '../../layouts/Base.astro';
+import Button from '../../components/Button.astro';
+import MembrePortrait from '../../components/MembrePortrait.astro';
+import MembreCard from '../../components/MembreCard.astro';
+import { getMembres, getSettings, nomComplet } from '../../lib/content';
+import type { Membre } from '../../data/content';
+
+export async function getStaticPaths() {
+  const membres = await getMembres();
+  return membres.map((membre, index) => ({ params: { slug: membre.slug }, props: { membre, index } }));
+}
+
+interface Props {
+  membre: Membre;
+  index: number;
+}
+
+const { membre, index } = Astro.props;
+const [settings, membres] = await Promise.all([getSettings(), getMembres()]);
+
+const nom = nomComplet(membre);
+const categorieLabel = membre.categorie === 'dentiste' ? 'Dentistes' : 'Accueil';
+const paragraphes = membre.description
+  .split(/\n\s*\n/)
+  .map((p) => p.trim())
+  .filter(Boolean);
+const collegues = membres.filter((m) => m.categorie === membre.categorie && m.slug !== membre.slug).slice(0, 5);
+const description =
+  paragraphes[0]?.slice(0, 155) ||
+  `${nom}${membre.specialites.length ? `, ${membre.specialites.join(', ')}` : ''} au Cabinet Dentaire du Redon à Marseille.`;
+---
+
+<Base title={`${nom} | Cabinet Dentaire du Redon`} description={description}>
+  <section class="relative isolate overflow-hidden pb-16 pt-36 sm:pt-44">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+      <div class="absolute -right-24 -top-20 size-[34rem] rounded-full bg-sky/25 blur-3xl"></div>
+    </div>
+    <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-[1.1fr_0.9fr]">
+      <div>
+        <nav aria-label="Fil d'Ariane" class="text-sm text-navy/60">
+          <a href="/" class="hover:text-navy">Accueil</a>
+          <span class="mx-1">/</span>
+          <a href="/#equipe" class="hover:text-navy">Équipe</a>
+          <span class="mx-1">/</span>
+          <span>{categorieLabel}</span>
+        </nav>
+        <h1 class="mt-6 text-5xl font-semibold leading-[1] tracking-[-0.035em] sm:text-7xl">
+          <span class="text-gradient">{nom}</span>
+        </h1>
+        {membre.specialites.length > 0 && (
+          <ul class="mt-6 flex flex-wrap gap-2">
+            {membre.specialites.map((s) => (
+              <li class="glass rounded-full px-4 py-1.5 text-sm font-medium text-navy">{s}</li>
+            ))}
+          </ul>
+        )}
+        <div class="mt-8 max-w-xl space-y-4 text-lg leading-relaxed text-navy/70">
+          {paragraphes.length > 0 ? paragraphes.map((p) => <p>{p}</p>) : <p class="italic text-navy/50">Présentation à venir.</p>}
+        </div>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <Button href={settings.rdvUrl}>Prendre rendez-vous</Button>
+          <Button href={settings.phoneHref} variant="ghost" arrow={false}>{settings.phone}</Button>
+        </div>
+      </div>
+      <div class="relative mx-auto w-full max-w-md">
+        <div aria-hidden="true" class="glass absolute inset-0 rotate-6 rounded-[3rem] opacity-70"></div>
+        <MembrePortrait
+          membre={membre}
+          index={membre.categorie === 'dentiste' ? index : index + 1}
+          loading="eager"
+          class="rounded-[3rem] shadow-[0_40px_80px_-30px_rgba(10,35,88,0.55)]"
+        />
+      </div>
+    </div>
+  </section>
+
+  {collegues.length > 0 && (
+    <section class="pb-24 pt-16">
+      <div class="mx-auto max-w-7xl px-5 sm:px-8">
+        <h2 class="text-sm font-semibold uppercase tracking-[0.14em] text-royal">
+          {membre.categorie === 'dentiste' ? 'Les autres dentistes' : "L'équipe d'accueil"}
+        </h2>
+        <ul class="mt-6 grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-5">
+          {collegues.map((m, i) => (
+            <li><MembreCard membre={m} index={i} /></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>

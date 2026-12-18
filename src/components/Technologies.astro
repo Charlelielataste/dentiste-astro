@@ -1,18 +1,24 @@
 ---
 import Glass from './Glass.astro';
 import SectionHead from './SectionHead.astro';
-import { getTechnologies, getSettings } from '../lib/content';
+import { getTechnologies } from '../lib/content';
 
-const [techs, settings] = await Promise.all([getTechnologies(), getSettings()]);
+const techs = await getTechnologies();
 
-// Mise en page bento : classes de grille par technologie (même ordre que les données)
-const spans = [
-  'md:col-span-2 md:row-span-2',
-  'md:col-span-2',
-  'md:col-span-1',
-  'md:col-span-1',
-  'md:col-span-2',
-];
+/*
+ * Mise en page bento sur 6 colonnes (md+) :
+ * 01 grande carte (moitié de largeur, deux lignes) · 02 et 03 empilées à droite, même taille ·
+ * les suivantes par lignes de 3 ; une dernière ligne incomplète se partage toute la largeur.
+ */
+const spanParLigne: Record<number, string> = { 1: 'md:col-span-6', 2: 'md:col-span-3', 3: 'md:col-span-2' };
+const reste = Math.max(techs.length - 3, 0);
+const derniereLigne = reste % 3 || 3;
+const span = (i: number) => {
+  if (i === 0) return 'md:col-span-3 md:row-span-2';
+  if (i < 3) return 'md:col-span-3';
+  const estDerniereLigne = i - 3 >= reste - derniereLigne;
+  return spanParLigne[estDerniereLigne ? derniereLigne : 3];
+};
 ---
 
 <section id="technologies" class="scroll-mt-24 py-24 sm:py-32">
@@ -23,47 +29,53 @@ const spans = [
       intro="Imagerie 3D, empreinte optique, stérilisation rigoureuse : la technologie au service de votre confort."
     />
 
-    <ul class="mt-14 grid auto-rows-[minmax(13rem,auto)] gap-5 md:grid-cols-4">
-      {techs.map((t, i) => (
-        <li data-reveal data-delay={0.06 * i} class={spans[i]}>
-          <a
-            href={`/technologies/${t.slug}`}
-            class:list={[
-              'group relative flex h-full flex-col justify-between overflow-hidden rounded-[2rem] p-7 transition duration-500 hover:-translate-y-1.5',
-              i === 0 ? 'bg-gradient-to-br from-navy via-ocean to-sky text-white' : 'glass',
-            ]}
-          >
-            <div class="flex items-start justify-between">
-              <span class:list={['text-sm font-semibold tracking-widest', i === 0 ? 'text-mist' : 'text-royal']}>0{i + 1}</span>
-              <svg class:list={['size-5 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1', i === 0 ? 'text-white' : 'text-royal']} viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M4 12 12 4m0 0H5m7 0v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
-              </svg>
-            </div>
+    <ul class="mt-14 grid auto-rows-[minmax(13rem,auto)] gap-5 md:grid-cols-6">
+      {techs.map((t, i) => {
+        const grande = i === 0;
+        return (
+          <li data-reveal data-delay={0.06 * i} class={span(i)}>
+            <a
+              href={`/technologies/${t.slug}`}
+              class:list={[
+                'group relative flex h-full flex-col justify-between overflow-hidden rounded-[2rem] p-7 transition duration-500 hover:-translate-y-1.5',
+                grande ? 'bg-gradient-to-br from-navy via-ocean to-sky text-white' : 'glass',
+              ]}
+            >
+              <div class="flex items-start justify-between">
+                <span class:list={['text-sm font-semibold tracking-widest', grande ? 'text-mist' : 'text-royal']}>{String(i + 1).padStart(2, '0')}</span>
+                <svg class:list={['size-5 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1', grande ? 'text-white' : 'text-royal']} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 12 12 4m0 0H5m7 0v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </div>
 
-            {i === 0 && (
-              <Glass kind={t.kind} class="pointer-events-none absolute -bottom-8 -right-4 w-56 opacity-90 transition duration-700 group-hover:rotate-6 group-hover:scale-105" />
-            )}
+              {/* Icône en bas à droite : celle de Sanity, sinon le visuel verre par défaut */}
+              {t.icone ? (
+                <img
+                  src={t.icone.src}
+                  alt={t.icone.alt}
+                  loading="lazy"
+                  decoding="async"
+                  class:list={[
+                    'pointer-events-none absolute object-contain transition duration-700 group-hover:rotate-6 group-hover:scale-105',
+                    grande ? 'bottom-7 right-7 size-40 lg:size-48' : 'bottom-6 right-6 size-16',
+                  ]}
+                />
+              ) : (
+                <Glass
+                  kind={t.kind}
+                  shadow={grande}
+                  class={`pointer-events-none absolute transition duration-700 group-hover:rotate-6 group-hover:scale-105 ${grande ? '-bottom-8 -right-4 w-56 opacity-90' : '-bottom-4 -right-2 w-28 opacity-80'}`}
+                />
+              )}
 
-            <div class="relative mt-10 max-w-[17rem]">
-              <h3 class:list={['font-semibold tracking-tight', i === 0 ? 'text-4xl leading-[1.05]' : 'text-2xl']}>{t.title}</h3>
-              <p class:list={['mt-2 text-[0.95rem]', i === 0 ? 'text-white/75' : 'text-navy/65']}>{t.short}</p>
-            </div>
-          </a>
-        </li>
-      ))}
-
-      <li data-reveal data-delay="0.3" class="md:col-span-2">
-        <a
-          href={settings.rdvUrl}
-          class="group flex h-full flex-col justify-between rounded-[2rem] bg-copper p-7 text-white transition duration-500 hover:-translate-y-1.5 hover:brightness-110"
-        >
-          <span class="text-sm font-semibold tracking-widest text-white/70">06</span>
-          <div class="mt-10">
-            <h3 class="text-2xl font-semibold tracking-tight">Rendez-vous en ligne</h3>
-            <p class="mt-2 text-[0.95rem] text-white/80">Choisissez votre praticien et votre créneau, à toute heure.</p>
-          </div>
-        </a>
-      </li>
+              <div class:list={['relative mt-10', grande ? 'max-w-[17rem]' : 'pr-24']}>
+                <h3 class:list={['font-semibold tracking-tight', grande ? 'text-4xl leading-[1.05]' : 'text-2xl']}>{t.title}</h3>
+                {t.short && <p class:list={['mt-2 text-[0.95rem]', grande ? 'text-white/75' : 'text-navy/65']}>{t.short}</p>}
+              </div>
+            </a>
+          </li>
+        );
+      })}
     </ul>
   </div>
 </section>

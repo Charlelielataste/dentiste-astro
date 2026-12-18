@@ -14,6 +14,8 @@ export interface Entry {
   intro: string;
   points: string[];
   faq?: { q: string; a: string }[];
+  /** Icône envoyée dans Sanity (remplace le visuel `kind`). alt vide = décorative. */
+  icone?: { src: string; alt: string } | null;
 }
 
 export const settings = {
@@ -48,25 +50,53 @@ export const stats = [
   { value: 6, label: "jours d'ouverture par semaine" },
 ];
 
-export const praticiens = [
-  { name: 'Dr Antoine Morel', role: 'Implantologie · Aligneurs', rdv: '/#contact' },
-  { name: 'Dr Camille Rouvier', role: 'Chirurgien-dentiste · Orthodontie', rdv: '/#contact' },
-  { name: 'Dr Nicolas Barthe', role: 'Chirurgien-dentiste', rdv: '/#contact' },
-  { name: 'Dr Léa Fontaine', role: 'Chirurgien-dentiste', rdv: '/#contact' },
-  { name: 'Dr Hugo Castel', role: 'Chirurgien-dentiste', rdv: '/#contact' },
-  { name: 'Dr Inès Delorme', role: 'Chirurgien-dentiste', rdv: '/#contact' },
-  { name: 'Dr Maxime Arnaud', role: 'Chirurgien-dentiste', rdv: '/#contact' },
-];
+export type Categorie = 'dentiste' | 'accueil';
 
-export const equipe = [
-  { name: 'Claire', role: 'Coordinatrice' },
-  { name: 'Manon', role: 'Secrétaire' },
-  { name: 'Yasmine', role: 'Assistante dentaire qualifiée' },
-  { name: 'Laura', role: 'Assistante dentaire qualifiée' },
-  { name: 'Chloé', role: 'Assistante dentaire qualifiée' },
-  { name: 'Sarah', role: 'Assistante dentaire qualifiée' },
-  { name: 'Nadia', role: 'Assistante dentaire' },
-  { name: 'Lucie', role: 'Assistante dentaire en formation' },
+export interface Membre {
+  slug: string;
+  categorie: Categorie;
+  prenom: string;
+  nom: string;
+  /** URL d'image déjà dimensionnée (Sanity) ; null = pas encore de photo. */
+  photo: { src: string; alt: string } | null;
+  specialites: string[];
+  /** Paragraphes séparés par une ligne vide. */
+  description: string;
+}
+
+/** Données de repli, utilisées tant que Sanity n'est pas configuré (voir src/lib/content.ts). */
+const membre = (categorie: Categorie, prenom: string, nom: string, specialites: string[]): Membre => ({
+  slug: `${prenom} ${nom}`
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, ''),
+  categorie,
+  prenom,
+  nom,
+  photo: null,
+  specialites,
+  description: '',
+});
+
+export const membres: Membre[] = [
+  membre('dentiste', 'Antoine', 'Morel', ['Implantologie', 'Aligneurs']),
+  membre('dentiste', 'Camille', 'Rouvier', ['Chirurgien-dentiste', 'Orthodontie']),
+  membre('dentiste', 'Nicolas', 'Barthe', ['Chirurgien-dentiste']),
+  membre('dentiste', 'Léa', 'Fontaine', ['Chirurgien-dentiste']),
+  membre('dentiste', 'Hugo', 'Castel', ['Chirurgien-dentiste']),
+  membre('dentiste', 'Inès', 'Delorme', ['Chirurgien-dentiste']),
+  membre('dentiste', 'Maxime', 'Arnaud', ['Chirurgien-dentiste']),
+  membre('accueil', 'Claire', '', ['Coordinatrice']),
+  membre('accueil', 'Manon', '', ['Secrétaire']),
+  membre('accueil', 'Yasmine', '', ['Assistante dentaire qualifiée']),
+  membre('accueil', 'Laura', '', ['Assistante dentaire qualifiée']),
+  membre('accueil', 'Chloé', '', ['Assistante dentaire qualifiée']),
+  membre('accueil', 'Sarah', '', ['Assistante dentaire qualifiée']),
+  membre('accueil', 'Nadia', '', ['Assistante dentaire']),
+  membre('accueil', 'Lucie', '', ['Assistante dentaire en formation']),
 ];
 
 export const specialites: Entry[] = [
@@ -163,59 +193,6 @@ export const specialites: Entry[] = [
         a: "Votre praticien vous conseillera selon l'âge et la situation de votre enfant.",
       },
     ],
-  },
-];
-
-export const traitements: Entry[] = [
-  {
-    slug: 'full-arch-all-on-4-6-8',
-    title: 'Full Arch — All-on-4 / 6 / 8',
-    kind: 'implant',
-    short: "Restaurer une arcade complète sur 4, 6 ou 8 implants.",
-    intro:
-      "Le Full Arch consiste à restaurer une arcade dentaire complète en s'appuyant sur 4, 6 ou 8 implants. La solution la plus adaptée est déterminée lors d'un bilan complet, avec imagerie 3D.",
-    points: ['Bilan complet et imagerie 3D', 'Nombre d\'implants défini selon votre situation', 'Prothèses élaborées en laboratoires locaux'],
-    faq: [
-      {
-        q: 'Combien de temps dure le traitement ?',
-        a: 'La durée dépend de chaque situation. Elle vous est présentée lors de la consultation, avec le plan de traitement.',
-      },
-    ],
-  },
-  {
-    slug: 'soins-des-gencives',
-    title: 'Soins des gencives',
-    kind: 'gum',
-    short: 'Saignements, douleurs, déchaussement : consulter un spécialiste.',
-    intro:
-      "Il faut consulter un spécialiste en cas de saignement des gencives, de douleurs ou de déchaussement dentaire, appelés maladies parodontales.",
-    points: ['Examen et diagnostic', 'Soins adaptés', 'Suivi dans le temps'],
-  },
-  {
-    slug: 'orthodontie',
-    title: 'Orthodontie',
-    kind: 'aligner',
-    short: 'Retrouver un alignement harmonieux, à tout âge.',
-    intro:
-      "L'orthodontie déplace les dents pour retrouver un alignement harmonieux et améliorer les fonctions orales. Elle s'adresse aux enfants comme aux adultes.",
-    points: ['Bilan orthodontique', 'Aligneurs invisibles selon les cas', 'Suivi régulier'],
-  },
-  {
-    slug: 'les-facette-dentaires',
-    title: 'Facettes dentaires',
-    kind: 'incisor',
-    short: 'Une fine pellicule de céramique pour corriger des imperfections esthétiques.',
-    intro:
-      "Une facette dentaire est une pellicule de céramique très fine posée sur le devant de la dent. Elle permet de corriger de nombreuses imperfections esthétiques.",
-    points: ['Examen et projet défini avec vous', 'Céramique', 'Résultat naturel recherché'],
-  },
-  {
-    slug: 'le-blanchiment-dentaire',
-    title: 'Blanchiment dentaire',
-    kind: 'sparkle',
-    short: 'Éclaircir la teinte des dents.',
-    intro: "Le blanchiment dentaire permet d'éclaircir la teinte des dents. Un examen préalable permet de s'assurer qu'il est adapté à votre situation.",
-    points: ['Examen préalable', 'Protocole encadré par votre praticien', 'Conseils pour entretenir le résultat'],
   },
 ];
 
