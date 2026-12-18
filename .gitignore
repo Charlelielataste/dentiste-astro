@@ -6,3 +6,7 @@ dist/
 !.env.example
 .DS_Store
 npm-debug.log*
+
+# Sanity Studio (fichiers générés)
+studio/.sanity/
+studio/dist/
