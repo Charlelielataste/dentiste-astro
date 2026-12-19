@@ -15,6 +15,7 @@ npm run build    # site statique dans dist/
 ## Stack
 
 - Astro (rendu statique) + Tailwind CSS v4 (tokens dans `src/styles/global.css`, bloc `@theme`)
+- MapLibre GL + tuiles OpenFreeMap (sans clé ni cookie) pour la carte du contact, aux couleurs du site (`src/scripts/map.ts`)
 - GSAP + ScrollTrigger + Lenis pour les animations (`src/scripts/motion.ts`)
 - Animations désactivées automatiquement si `prefers-reduced-motion`
 
@@ -25,7 +26,7 @@ src/
   data/content.ts      contenus provisoires (praticiens, soins, horaires…)
   lib/content.ts       couche d'accès au contenu  ← seul fichier à changer pour brancher Sanity
   components/          sections de l'accueil + Glass.astro (visuels 3D en SVG)
-  pages/               index + /specialites/[slug], /traitements/[slug], /technologies/[slug]
+  pages/               index + /equipe/[slug], /traitements/[slug], /technologies/[slug], /conseils, /conseils/[slug]
   layouts/Base.astro   head, SEO, JSON-LD
 ```
 
@@ -43,8 +44,7 @@ Convention : identifiants et commentaires en anglais ; textes affichés et URL e
 - **Photos** praticiens, équipe et cabinet (emplacements « Photo à venir »).
 - **Chiffres clés** (7 praticiens, 15 personnes…) fictifs : à remplacer par ceux du client.
 - **Textes provisoires** des pages spécialités / traitements / technologies : à faire relire par le cabinet (déontologie : pas de promesse de résultat).
-- **Conseils** : liens factices (`#conseils`), à remplacer par de vraies pages.
+- **Conseils** (`/conseils`, `/conseils/[slug]`) : textes, vidéos et PDF provisoires dans `src/data/content.ts`, à brancher sur Sanity (`advice` : titre, catégorie, date, mini description, texte riche, lien vidéo optionnel, PDF).
 - **Rendez-vous** : uniquement par téléphone ; le bouton « Prendre RDV » des pages de l'équipe mène à `/#contact`.
-- **Formulaire de contact** : non branché (démo) ; texte RGPD à rédiger.
-- **Mentions légales** : page à créer.
+- **Mentions légales et confidentialité** (`/mentions-legales`, `/politique-de-confidentialite`) : compléter l'objet `legal` de `src/data/content.ts` (les manques sont surlignés sur les pages), puis faire valider les textes. À mettre à jour si un service externe change (carte, vidéos, images Sanity, statistiques).
 - `<meta name="robots" content="noindex">` est présent dans `Base.astro` : à retirer à la mise en ligne.
