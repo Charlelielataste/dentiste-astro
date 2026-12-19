@@ -7,6 +7,6 @@ dist/
 .DS_Store
 npm-debug.log*
 
-# Sanity Studio (fichiers générés)
+# Sanity Studio (generated files)
 studio/.sanity/
 studio/dist/

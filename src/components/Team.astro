@@ -1,9 +1,9 @@
 ---
 import SectionHead from './SectionHead.astro';
-import MembreCard from './MembreCard.astro';
-import { getMembresParCategorie } from '../lib/content';
+import MemberCard from './MemberCard.astro';
+import { getMembersByCategory } from '../lib/content';
 
-const [dentistes, accueil] = await Promise.all([getMembresParCategorie('dentiste'), getMembresParCategorie('accueil')]);
+const [dentists, frontDesk] = await Promise.all([getMembersByCategory('dentist'), getMembersByCategory('frontDesk')]);
 ---
 
 <section id="equipe" class="scroll-mt-24 px-3 py-6 sm:px-6">
@@ -20,20 +20,20 @@ const [dentistes, accueil] = await Promise.all([getMembresParCategorie('dentiste
 
     <div data-slider class="mt-14">
       <div class="flex items-end justify-between gap-4">
-        <h3 data-reveal class="text-sm font-semibold uppercase tracking-[0.14em] text-mist">Dentistes</h3>
+        <h3 data-reveal class="text-sm font-semibold uppercase tracking-[0.14em] text-mist">Praticiens</h3>
         <div data-slider-nav hidden class="flex gap-2">
-          <button type="button" data-slider-prev aria-label="Dentistes : cartes précédentes" class="grid size-10 place-items-center rounded-full bg-white/95 text-navy backdrop-blur-xl shadow-[0_8px_20px_-8px_rgba(3,12,40,0.5)] transition hover:bg-mist disabled:opacity-40">
+          <button type="button" data-slider-prev aria-label="Praticiens : cartes précédentes" class="grid size-10 place-items-center rounded-full bg-white/95 text-navy backdrop-blur-xl shadow-[0_8px_20px_-8px_rgba(3,12,40,0.5)] transition hover:bg-mist disabled:opacity-40">
             <svg class="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3m0 0 4-4M3 8l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
           </button>
-          <button type="button" data-slider-next aria-label="Dentistes : cartes suivantes" class="grid size-10 place-items-center rounded-full bg-white/95 text-navy backdrop-blur-xl shadow-[0_8px_20px_-8px_rgba(3,12,40,0.5)] transition hover:bg-mist disabled:opacity-40">
+          <button type="button" data-slider-next aria-label="Praticiens : cartes suivantes" class="grid size-10 place-items-center rounded-full bg-white/95 text-navy backdrop-blur-xl shadow-[0_8px_20px_-8px_rgba(3,12,40,0.5)] transition hover:bg-mist disabled:opacity-40">
             <svg class="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10m0 0L9 4m4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
           </button>
         </div>
       </div>
       <ul data-slider-track class="team-track -mx-5 -mb-6 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 py-6 sm:-mx-10 sm:scroll-px-10 sm:px-10 xl:mx-0 xl:grid xl:grid-cols-5 xl:overflow-visible xl:px-0">
-      {dentistes.map((m, i) => (
+      {dentists.map((m, i) => (
         <li data-reveal data-delay={0.06 * (i % 5)} class="w-[calc((100%-5rem)/5)] min-w-[13.5rem] shrink-0 snap-start xl:w-auto xl:min-w-0">
-          <MembreCard membre={m} index={i} />
+          <MemberCard member={m} index={i} />
         </li>
       ))}
       </ul>
@@ -41,20 +41,20 @@ const [dentistes, accueil] = await Promise.all([getMembresParCategorie('dentiste
 
     <div data-slider class="mt-16">
       <div class="flex items-end justify-between gap-4">
-        <h3 data-reveal class="text-sm font-semibold uppercase tracking-[0.14em] text-mist">Accueil</h3>
+        <h3 data-reveal class="text-sm font-semibold uppercase tracking-[0.14em] text-mist">Chargés d'accueil</h3>
         <div data-slider-nav hidden class="flex gap-2">
-          <button type="button" data-slider-prev aria-label="Accueil : cartes précédentes" class="grid size-10 place-items-center rounded-full bg-white/95 text-navy backdrop-blur-xl shadow-[0_8px_20px_-8px_rgba(3,12,40,0.5)] transition hover:bg-mist disabled:opacity-40">
+          <button type="button" data-slider-prev aria-label="Chargés d'accueil : cartes précédentes" class="grid size-10 place-items-center rounded-full bg-white/95 text-navy backdrop-blur-xl shadow-[0_8px_20px_-8px_rgba(3,12,40,0.5)] transition hover:bg-mist disabled:opacity-40">
             <svg class="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3m0 0 4-4M3 8l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
           </button>
-          <button type="button" data-slider-next aria-label="Accueil : cartes suivantes" class="grid size-10 place-items-center rounded-full bg-white/95 text-navy backdrop-blur-xl shadow-[0_8px_20px_-8px_rgba(3,12,40,0.5)] transition hover:bg-mist disabled:opacity-40">
+          <button type="button" data-slider-next aria-label="Chargés d'accueil : cartes suivantes" class="grid size-10 place-items-center rounded-full bg-white/95 text-navy backdrop-blur-xl shadow-[0_8px_20px_-8px_rgba(3,12,40,0.5)] transition hover:bg-mist disabled:opacity-40">
             <svg class="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10m0 0L9 4m4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
           </button>
         </div>
       </div>
       <ul data-slider-track class="team-track -mx-5 -mb-6 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 py-6 sm:-mx-10 sm:scroll-px-10 sm:px-10 xl:mx-0 xl:grid xl:grid-cols-5 xl:overflow-visible xl:px-0">
-      {accueil.map((m, i) => (
+      {frontDesk.map((m, i) => (
         <li data-reveal data-delay={0.06 * (i % 5)} class="w-[calc((100%-5rem)/5)] min-w-[13.5rem] shrink-0 snap-start xl:w-auto xl:min-w-0">
-          <MembreCard membre={m} index={i + 1} />
+          <MemberCard member={m} index={i + 1} />
         </li>
       ))}
       </ul>

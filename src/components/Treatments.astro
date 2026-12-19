@@ -1,9 +1,9 @@
 ---
 import Glass from './Glass.astro';
 import SectionHead from './SectionHead.astro';
-import { getSpecialites } from '../lib/content';
+import { getTreatments } from '../lib/content';
 
-const specialites = await getSpecialites();
+const treatments = await getTreatments();
 ---
 
 <section id="traitements" class="scroll-mt-24 px-3 py-6 sm:px-6">
@@ -20,18 +20,18 @@ const specialites = await getSpecialites();
       />
 
       <ul class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {specialites.map((s, i) => (
+        {treatments.map((t, i) => (
           <li data-reveal data-delay={0.07 * (i % 3)}>
             <a
-              href={`/traitements/${s.slug}`}
+              href={`/traitements/${t.slug}`}
               class="glass-dark group relative flex h-full flex-col overflow-hidden rounded-[2rem] p-6 transition duration-500 hover:-translate-y-2 hover:bg-white/15"
             >
               <div class="relative mx-auto grid h-52 w-full place-items-center">
                 <div class="absolute size-40 rounded-full bg-sky/30 blur-2xl transition duration-500 group-hover:scale-125 group-hover:bg-sky/50"></div>
-                <Glass kind={s.kind} class="relative h-44 w-auto transition duration-700 group-hover:-translate-y-2 group-hover:rotate-3 group-hover:scale-105" />
+                <Glass kind={t.kind} class="relative h-44 w-auto transition duration-700 group-hover:-translate-y-2 group-hover:rotate-3 group-hover:scale-105" />
               </div>
-              <h3 class="mt-4 text-2xl font-semibold tracking-tight text-white">{s.title}</h3>
-              <p class="mt-2 flex-1 text-white/70">{s.short}</p>
+              <h3 class="mt-4 text-2xl font-semibold tracking-tight text-white">{t.title}</h3>
+              <p class="mt-2 flex-1 text-white/70">{t.short}</p>
               <span class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-mist">
                 Découvrir
                 <svg class="size-4 transition-transform group-hover:translate-x-1" viewBox="0 0 16 16" fill="none" aria-hidden="true">

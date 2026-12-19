@@ -1,115 +1,116 @@
 /**
- * Couche d'accès au contenu.
- * - Équipe : Sanity (document « membre »), avec repli sur les données locales si SANITY_PROJECT_ID n'est pas défini.
- * - Le reste : données locales (src/data/content.ts), à migrer vers Sanity de la même façon.
- * Les composants n'appellent que ces fonctions : seul ce fichier change lors d'une migration.
+ * Content access layer.
+ * - Team, configuration and technologies: Sanity, falling back to local data when SANITY_PROJECT_ID is not set.
+ * - Everything else: local data (src/data/content.ts), to be migrated to Sanity the same way.
+ * Components only call these functions: this is the only file that changes during a migration.
  */
 import * as d from '../data/content';
-import type { Entry, Membre, Categorie } from '../data/content';
+import type { Entry, Member, Category } from '../data/content';
 import { sanity, portraitUrl, squareUrl } from './sanity';
 
+/** Also used as the URL segment of the detail pages, hence the French value. */
 export type EntryType = 'traitements' | 'technologies';
 
 export const getSettings = async () => d.settings;
 export const getStats = async () => d.stats;
-export const getSpecialites = async () => d.specialites;
-export const getConseils = async () => d.conseils;
-export const getValeurs = async () => d.valeurs;
+export const getTreatments = async () => d.treatments;
+export const getAdvice = async () => d.advice;
+export const getValues = async () => d.values;
 
 export async function getEntries(type: EntryType): Promise<Entry[]> {
-  if (type === 'traitements') return d.specialites;
+  if (type === 'traitements') return getTreatments();
   return getTechnologies();
 }
 
-/* ---------- Équipe (Sanity) ---------- */
+/* ---------- Team (Sanity) ---------- */
 
-const MEMBRES_QUERY = `*[_type == "membre" && defined(slug.current)] | order(ordre asc, nom asc){
+const MEMBERS_QUERY = `*[_type == "member" && defined(slug.current)] | order(sortOrder asc, lastName asc){
   "slug": slug.current,
-  categorie,
-  prenom,
-  nom,
+  category,
+  firstName,
+  lastName,
   photo,
   "alt": photo.alt,
-  "specialites": coalesce(specialites, []),
+  "specialties": coalesce(specialties, []),
   "description": coalesce(description, "")
 }`;
 
-type MembreSanity = Omit<Membre, 'photo'> & { photo?: { asset?: unknown }; alt?: string };
+type SanityMember = Omit<Member, 'photo'> & { photo?: { asset?: unknown }; alt?: string };
 
-let membresCache: Promise<Membre[]> | undefined;
+let membersCache: Promise<Member[]> | undefined;
 
-/** Tous les membres, dans l'ordre défini dans le Studio. Données locales si Sanity n'est pas configuré. */
-export function getMembres(): Promise<Membre[]> {
-  if (!sanity) return Promise.resolve(d.membres);
-  membresCache ??= sanity.fetch<MembreSanity[]>(MEMBRES_QUERY).then((rows) =>
+/** All members, in the order defined in the Studio. Local data when Sanity is not configured. */
+export function getMembers(): Promise<Member[]> {
+  if (!sanity) return Promise.resolve(d.members);
+  membersCache ??= sanity.fetch<SanityMember[]>(MEMBERS_QUERY).then((rows) =>
     rows.map(({ photo, alt, ...m }) => {
       const src = photo?.asset ? portraitUrl(photo) : null;
-      return { ...m, nom: m.nom ?? '', photo: src ? { src, alt: alt || nomComplet(m) } : null };
+      return { ...m, lastName: m.lastName ?? '', photo: src ? { src, alt: alt || fullName(m) } : null };
     }),
   );
-  return membresCache;
+  return membersCache;
 }
 
-export const getMembresParCategorie = async (categorie: Categorie) =>
-  (await getMembres()).filter((m) => m.categorie === categorie);
+export const getMembersByCategory = async (category: Category) =>
+  (await getMembers()).filter((m) => m.category === category);
 
-/** « Dr Prénom Nom » pour les dentistes, « Prénom Nom » sinon. */
-export const nomComplet = (m: Pick<Membre, 'categorie' | 'prenom' | 'nom'>) =>
-  [m.categorie === 'dentiste' ? 'Dr' : '', m.prenom, m.nom].filter(Boolean).join(' ');
+/** "Dr First Last" for dentists, "First Last" otherwise. */
+export const fullName = (m: Pick<Member, 'category' | 'firstName' | 'lastName'>) =>
+  [m.category === 'dentist' ? 'Dr' : '', m.firstName, m.lastName].filter(Boolean).join(' ');
 
-/* ---------- Configuration (Sanity, document unique) ---------- */
+/* ---------- Configuration (Sanity, single document) ---------- */
 
 export interface Configuration {
-  photoCabinet: { src: string; alt: string } | null;
+  officePhoto: { src: string; alt: string } | null;
 }
 
-const CONFIGURATION_QUERY = `*[_type == "configuration" && _id == "configuration"][0]{ photoCabinet }`;
+const CONFIGURATION_QUERY = `*[_type == "configuration" && _id == "configuration"][0]{ officePhoto }`;
 
 let configurationCache: Promise<Configuration> | undefined;
 
-/** Réglages du site saisis dans le Studio. Valeurs vides si Sanity n'est pas configuré ou le document absent. */
+/** Site settings entered in the Studio. Empty values when Sanity is not configured or the document is missing. */
 export function getConfiguration(): Promise<Configuration> {
-  if (!sanity) return Promise.resolve({ photoCabinet: null });
+  if (!sanity) return Promise.resolve({ officePhoto: null });
   configurationCache ??= sanity
-    .fetch<{ photoCabinet?: { asset?: unknown; alt?: string } } | null>(CONFIGURATION_QUERY)
+    .fetch<{ officePhoto?: { asset?: unknown; alt?: string } } | null>(CONFIGURATION_QUERY)
     .then((doc) => {
-      const photo = doc?.photoCabinet;
+      const photo = doc?.officePhoto;
       const src = photo?.asset ? squareUrl(photo) : null;
-      return { photoCabinet: src ? { src, alt: photo?.alt || 'Le Cabinet Dentaire du Redon' } : null };
+      return { officePhoto: src ? { src, alt: photo?.alt || 'Le Cabinet Dentaire du Redon' } : null };
     });
   return configurationCache;
 }
 
 /* ---------- Technologies (Sanity) ---------- */
 
-const TECHNOLOGIES_QUERY = `*[_type == "technologie" && defined(slug.current)] | order(ordre asc, nom asc){
+const TECHNOLOGIES_QUERY = `*[_type == "technology" && defined(slug.current)] | order(sortOrder asc, name asc){
   "slug": slug.current,
-  "title": nom,
-  "short": coalesce(descriptionCourte, ""),
-  "intro": coalesce(descriptionLongue, ""),
-  "icone": icone.asset->url,
-  "alt": icone.alt
+  "title": name,
+  "short": coalesce(shortDescription, ""),
+  "intro": coalesce(longDescription, ""),
+  "icon": icon.asset->url,
+  "alt": icon.alt
 }`;
 
 let technologiesCache: Promise<Entry[]> | undefined;
 
 /**
- * Technologies dans l'ordre défini dans le Studio : nom, descriptions courte et longue, icône.
- * Les points clés restent vides pour l'instant (masqués par les composants). Données locales si Sanity n'est pas configuré.
+ * Technologies in the order defined in the Studio: name, short and long descriptions, icon.
+ * Key points stay empty for now (hidden by the components). Local data when Sanity is not configured.
  */
 export function getTechnologies(): Promise<Entry[]> {
   if (!sanity) return Promise.resolve(d.technologies);
   technologiesCache ??= sanity
-    .fetch<{ slug: string; title: string; short: string; intro: string; icone?: string; alt?: string }[]>(TECHNOLOGIES_QUERY)
+    .fetch<{ slug: string; title: string; short: string; intro: string; icon?: string; alt?: string }[]>(TECHNOLOGIES_QUERY)
     .then((rows) =>
-      rows.map(({ slug, title, short, intro, icone, alt }) => ({
+      rows.map(({ slug, title, short, intro, icon, alt }) => ({
         slug,
         title,
         kind: 'sparkle' as const,
         short,
         intro,
         points: [],
-        icone: icone ? { src: icone, alt: alt ?? '' } : null,
+        icon: icon ? { src: icon, alt: alt ?? '' } : null,
       })),
     );
   return technologiesCache;

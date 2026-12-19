@@ -1,6 +1,6 @@
 /**
- * Client Sanity, utilisé au build (le site est statique).
- * Sans SANITY_PROJECT_ID, `sanity` vaut null et le site utilise les données locales de src/data/content.ts.
+ * Sanity client, used at build time (the site is static).
+ * Without SANITY_PROJECT_ID, `sanity` is null and the site uses the local data from src/data/content.ts.
  */
 import { createClient } from '@sanity/client';
 import { createImageUrlBuilder } from '@sanity/image-url';
@@ -14,7 +14,7 @@ export const sanity = projectId
 
 const builder = sanity ? createImageUrlBuilder(sanity) : null;
 
-/** Portrait recadré en 4:5 (respecte le point focal choisi dans le Studio). */
+/** Portrait cropped to 4:5 (respects the hotspot chosen in the Studio). */
 export const portraitUrl = (image: unknown, width = 800) =>
   builder
     ? builder
@@ -26,7 +26,7 @@ export const portraitUrl = (image: unknown, width = 800) =>
         .url()
     : null;
 
-/** Image recadrée au format carré (respecte le point focal choisi dans le Studio). */
+/** Image cropped to a square (respects the hotspot chosen in the Studio). */
 export const squareUrl = (image: unknown, width = 1200) =>
   builder
     ? builder

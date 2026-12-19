@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Glass from './Glass.astro';
 import Button from './Button.astro';
+import LocationButton from './LocationButton.astro';
 import { getEntries, getSettings } from '../lib/content';
 import type { EntryType } from '../lib/content';
 import type { Entry } from '../data/content';
@@ -9,14 +10,14 @@ import type { Entry } from '../data/content';
 interface Props {
   entry: Entry;
   type: EntryType;
-  label: string; // « Spécialité », « Traitement », « Technologie »
+  label: string; // Displayed label: "Traitement", "Technologie"
 }
 
 const { entry, type, label } = Astro.props;
 const [settings, all] = await Promise.all([getSettings(), getEntries(type)]);
 const others = all.filter((e) => e.slug !== entry.slug).slice(0, 3);
-// Description longue : paragraphes séparés par une ligne vide.
-const paragraphes = entry.intro
+// Long description: paragraphs separated by a blank line.
+const paragraphs = entry.intro
   .split(/\n\s*\n/)
   .map((p) => p.trim())
   .filter(Boolean);
@@ -35,23 +36,23 @@ const paragraphes = entry.intro
         <h1 class="mt-6 text-5xl font-semibold leading-[1] tracking-[-0.035em] sm:text-7xl">
           <span class="text-gradient">{entry.title}</span>
         </h1>
-        {paragraphes.length > 0 && (
+        {paragraphs.length > 0 && (
           <div class="mt-6 max-w-xl space-y-4 text-lg leading-relaxed text-navy/70">
-            {paragraphes.map((p) => <p>{p}</p>)}
+            {paragraphs.map((p) => <p>{p}</p>)}
           </div>
         )}
         <div class="mt-8 flex flex-wrap gap-3">
-          <Button href={settings.rdvUrl}>Prendre rendez-vous</Button>
+          <LocationButton />
           <Button href={settings.phoneHref} variant="ghost" arrow={false}>{settings.phone}</Button>
         </div>
       </div>
       <div class="relative mx-auto aspect-square w-full max-w-md">
         <div class="absolute inset-[8%] rounded-full bg-gradient-to-br from-sky/45 via-royal/20 to-transparent blur-2xl"></div>
         <div class="glass absolute inset-[10%] rotate-6 rounded-[3rem] opacity-70"></div>
-        {entry.icone ? (
+        {entry.icon ? (
           <img
-            src={entry.icone.src}
-            alt={entry.icone.alt}
+            src={entry.icon.src}
+            alt={entry.icon.alt}
             loading="eager"
             decoding="async"
             class="absolute inset-[22%] size-[56%] animate-float object-contain drop-shadow-[0_40px_50px_rgba(10,35,88,0.35)]"
@@ -103,7 +104,7 @@ const paragraphes = entry.intro
       <div data-reveal class="rounded-[2.5rem] bg-gradient-to-br from-navy via-royal to-sky p-10 text-white sm:p-14">
         <h2 class="max-w-xl text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl">Parlons de votre projet.</h2>
         <p class="mt-4 max-w-lg text-white/75">Une consultation permet de faire le point sur votre situation et de définir ce qui vous convient.</p>
-        <div class="mt-8"><Button href={settings.rdvUrl} variant="light">Prendre rendez-vous</Button></div>
+        <div class="mt-8"><LocationButton variant="light" /></div>
       </div>
     </div>
   </section>
@@ -115,8 +116,8 @@ const paragraphes = entry.intro
         {others.map((o) => (
           <li>
             <a href={`/${type}/${o.slug}`} class="glass group flex h-full items-center gap-5 rounded-[2rem] p-5 transition duration-500 hover:-translate-y-1">
-              {o.icone ? (
-                <img src={o.icone.src} alt="" loading="lazy" decoding="async" class="size-20 shrink-0 object-contain transition duration-500 group-hover:scale-110" />
+              {o.icon ? (
+                <img src={o.icon.src} alt="" loading="lazy" decoding="async" class="size-20 shrink-0 object-contain transition duration-500 group-hover:scale-110" />
               ) : (
                 <Glass kind={o.kind} shadow={false} class="h-20 w-auto shrink-0 transition duration-500 group-hover:scale-110" />
               )}

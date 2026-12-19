@@ -1,7 +1,7 @@
 /**
- * Contenu provisoire de la maquette.
- * Ces données seront remplacées par Sanity : voir src/lib/content.ts (seul fichier à modifier).
- * Les textes marqués "provisoire" sont à faire valider / réécrire par le cabinet.
+ * Placeholder content for the mockup.
+ * This data will be replaced by Sanity: see src/lib/content.ts (the only file to change).
+ * Texts marked "provisoire" must be approved / rewritten by the practice.
  */
 
 export type GlassKind = 'tooth' | 'incisor' | 'implant' | 'gum' | 'sparkle' | 'aligner' | 'kid';
@@ -14,8 +14,8 @@ export interface Entry {
   intro: string;
   points: string[];
   faq?: { q: string; a: string }[];
-  /** Icône envoyée dans Sanity (remplace le visuel `kind`). alt vide = décorative. */
-  icone?: { src: string; alt: string } | null;
+  /** Icon uploaded to Sanity (replaces the `kind` visual). Empty alt = decorative. */
+  icon?: { src: string; alt: string } | null;
 }
 
 export const settings = {
@@ -23,26 +23,28 @@ export const settings = {
   tagline: 'Cabinet dentaire à Marseille',
   phone: '04 00 00 00 00',
   phoneHref: 'tel:+33400000000',
-  rdvUrl: '/#contact',
+  locationUrl: '/#contact',
   address: { street: '48 boulevard Baille', zip: '13005', city: 'Marseille' },
+  /** Map marker position (source: OpenStreetMap). */
+  coordinates: { lat: 43.28698, lng: 5.388239 },
   hours: [
-    { days: 'Lundi – vendredi', time: '9h30 – 19h00' },
-    { days: 'Samedi', time: '9h30 – 13h00' },
+    { days: 'Lundi – vendredi', weekdays: [1, 2, 3, 4, 5], opens: '9:30', closes: '19:00' },
+    { days: 'Samedi', weekdays: [6], opens: '9:30', closes: '13:00' },
   ],
   transport: [
-    'Métro 1 — station Baille',
-    'Bus 54 — arrêt Baille Lodi',
-    'Tram T3 — arrêt Baille',
+    { mode: 'metro', label: 'Métro', line: '1', stop: 'Station Baille' },
+    { mode: 'bus', label: 'Bus', line: '54', stop: 'Arrêt Baille Lodi' },
+    { mode: 'tram', label: 'Tram', line: 'T3', stop: 'Arrêt Baille' },
   ],
   access: ['Cabinet au rez-de-chaussée', 'Accès handicapé', 'Parking gratuit'],
-  /** Bandeau d'information éditable (ex. fermeture exceptionnelle). null = masqué. */
+  /** Editable information banner (e.g. exceptional closure). null = hidden. */
   banner: null as string | null,
-  gardeUrl: 'https://ordre-chirurgiens-dentistes-13.com/gardes-dentistes/',
+  onCallUrl: 'https://ordre-chirurgiens-dentistes-13.com/gardes-dentistes/',
   mapsUrl:
     'https://www.google.com/maps/search/?api=1&query=48+boulevard+Baille+13005+Marseille',
 };
 
-/** Chiffres clés — dérivés de l'effectif actuel (7 praticiens + 8 assistants/secrétariat). À valider. */
+/** Key figures, derived from the current headcount (7 practitioners + 8 assistants/front desk). To be confirmed. */
 export const stats = [
   { value: 7, label: 'praticiens' },
   { value: 6, label: 'spécialités' },
@@ -50,56 +52,56 @@ export const stats = [
   { value: 6, label: "jours d'ouverture par semaine" },
 ];
 
-export type Categorie = 'dentiste' | 'accueil';
+export type Category = 'dentist' | 'frontDesk';
 
-export interface Membre {
+export interface Member {
   slug: string;
-  categorie: Categorie;
-  prenom: string;
-  nom: string;
-  /** URL d'image déjà dimensionnée (Sanity) ; null = pas encore de photo. */
+  category: Category;
+  firstName: string;
+  lastName: string;
+  /** URL of an already resized image (Sanity); null = no photo yet. */
   photo: { src: string; alt: string } | null;
-  specialites: string[];
-  /** Paragraphes séparés par une ligne vide. */
+  specialties: string[];
+  /** Paragraphs separated by a blank line. */
   description: string;
 }
 
-/** Données de repli, utilisées tant que Sanity n'est pas configuré (voir src/lib/content.ts). */
-const membre = (categorie: Categorie, prenom: string, nom: string, specialites: string[]): Membre => ({
-  slug: `${prenom} ${nom}`
+/** Fallback data, used until Sanity is configured (see src/lib/content.ts). */
+const createMember = (category: Category, firstName: string, lastName: string, specialties: string[]): Member => ({
+  slug: `${firstName} ${lastName}`
     .trim()
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, ''),
-  categorie,
-  prenom,
-  nom,
+  category,
+  firstName,
+  lastName,
   photo: null,
-  specialites,
+  specialties,
   description: '',
 });
 
-export const membres: Membre[] = [
-  membre('dentiste', 'Antoine', 'Morel', ['Implantologie', 'Aligneurs']),
-  membre('dentiste', 'Camille', 'Rouvier', ['Chirurgien-dentiste', 'Orthodontie']),
-  membre('dentiste', 'Nicolas', 'Barthe', ['Chirurgien-dentiste']),
-  membre('dentiste', 'Léa', 'Fontaine', ['Chirurgien-dentiste']),
-  membre('dentiste', 'Hugo', 'Castel', ['Chirurgien-dentiste']),
-  membre('dentiste', 'Inès', 'Delorme', ['Chirurgien-dentiste']),
-  membre('dentiste', 'Maxime', 'Arnaud', ['Chirurgien-dentiste']),
-  membre('accueil', 'Claire', '', ['Coordinatrice']),
-  membre('accueil', 'Manon', '', ['Secrétaire']),
-  membre('accueil', 'Yasmine', '', ['Assistante dentaire qualifiée']),
-  membre('accueil', 'Laura', '', ['Assistante dentaire qualifiée']),
-  membre('accueil', 'Chloé', '', ['Assistante dentaire qualifiée']),
-  membre('accueil', 'Sarah', '', ['Assistante dentaire qualifiée']),
-  membre('accueil', 'Nadia', '', ['Assistante dentaire']),
-  membre('accueil', 'Lucie', '', ['Assistante dentaire en formation']),
+export const members: Member[] = [
+  createMember('dentist', 'Antoine', 'Morel', ['Implantologie', 'Aligneurs']),
+  createMember('dentist', 'Camille', 'Rouvier', ['Chirurgien-dentiste', 'Orthodontie']),
+  createMember('dentist', 'Nicolas', 'Barthe', ['Chirurgien-dentiste']),
+  createMember('dentist', 'Léa', 'Fontaine', ['Chirurgien-dentiste']),
+  createMember('dentist', 'Hugo', 'Castel', ['Chirurgien-dentiste']),
+  createMember('dentist', 'Inès', 'Delorme', ['Chirurgien-dentiste']),
+  createMember('dentist', 'Maxime', 'Arnaud', ['Chirurgien-dentiste']),
+  createMember('frontDesk', 'Claire', '', ['Coordinatrice']),
+  createMember('frontDesk', 'Manon', '', ['Secrétaire']),
+  createMember('frontDesk', 'Yasmine', '', ['Assistante dentaire qualifiée']),
+  createMember('frontDesk', 'Laura', '', ['Assistante dentaire qualifiée']),
+  createMember('frontDesk', 'Chloé', '', ['Assistante dentaire qualifiée']),
+  createMember('frontDesk', 'Sarah', '', ['Assistante dentaire qualifiée']),
+  createMember('frontDesk', 'Nadia', '', ['Assistante dentaire']),
+  createMember('frontDesk', 'Lucie', '', ['Assistante dentaire en formation']),
 ];
 
-export const specialites: Entry[] = [
+export const treatments: Entry[] = [
   {
     slug: 'omnipratique',
     title: 'Omnipratique',
@@ -239,7 +241,7 @@ export const technologies: Entry[] = [
   },
 ];
 
-export const conseils = [
+export const advice = [
   {
     title: 'Avant une intervention chirurgicale dentaire',
     excerpt: "La bonne préparation d'une intervention permet d'en obtenir les meilleurs résultats avec un minimum de désagréments.",
@@ -262,7 +264,7 @@ export const conseils = [
   },
 ];
 
-export const valeurs = [
+export const values = [
   { title: 'Écoute', text: 'Votre histoire, vos attentes et vos questions passent en premier.' },
   { title: 'Compétence', text: 'Une équipe de praticiens formés, aux spécialités complémentaires.' },
   { title: 'Confiance', text: 'Des explications claires, des devis transparents, une traçabilité fournie.' },

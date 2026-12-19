@@ -6,18 +6,18 @@ import { getTechnologies } from '../lib/content';
 const techs = await getTechnologies();
 
 /*
- * Mise en page bento sur 6 colonnes (md+) :
- * 01 grande carte (moitié de largeur, deux lignes) · 02 et 03 empilées à droite, même taille ·
- * les suivantes par lignes de 3 ; une dernière ligne incomplète se partage toute la largeur.
+ * 6-column bento layout (md+):
+ * 01 large card (half width, two rows) · 02 and 03 stacked on the right, same size ·
+ * the following ones in rows of 3; an incomplete last row shares the full width.
  */
-const spanParLigne: Record<number, string> = { 1: 'md:col-span-6', 2: 'md:col-span-3', 3: 'md:col-span-2' };
-const reste = Math.max(techs.length - 3, 0);
-const derniereLigne = reste % 3 || 3;
+const spanByRowSize: Record<number, string> = { 1: 'md:col-span-6', 2: 'md:col-span-3', 3: 'md:col-span-2' };
+const remaining = Math.max(techs.length - 3, 0);
+const lastRowSize = remaining % 3 || 3;
 const span = (i: number) => {
   if (i === 0) return 'md:col-span-3 md:row-span-2';
   if (i < 3) return 'md:col-span-3';
-  const estDerniereLigne = i - 3 >= reste - derniereLigne;
-  return spanParLigne[estDerniereLigne ? derniereLigne : 3];
+  const isLastRow = i - 3 >= remaining - lastRowSize;
+  return spanByRowSize[isLastRow ? lastRowSize : 3];
 };
 ---
 
@@ -31,46 +31,46 @@ const span = (i: number) => {
 
     <ul class="mt-14 grid auto-rows-[minmax(13rem,auto)] gap-5 md:grid-cols-6">
       {techs.map((t, i) => {
-        const grande = i === 0;
+        const isLarge = i === 0;
         return (
           <li data-reveal data-delay={0.06 * i} class={span(i)}>
             <a
               href={`/technologies/${t.slug}`}
               class:list={[
                 'group relative flex h-full flex-col justify-between overflow-hidden rounded-[2rem] p-7 transition duration-500 hover:-translate-y-1.5',
-                grande ? 'bg-gradient-to-br from-navy via-ocean to-sky text-white' : 'glass',
+                isLarge ? 'bg-gradient-to-br from-navy via-ocean to-sky text-white' : 'glass',
               ]}
             >
               <div class="flex items-start justify-between">
-                <span class:list={['text-sm font-semibold tracking-widest', grande ? 'text-mist' : 'text-royal']}>{String(i + 1).padStart(2, '0')}</span>
-                <svg class:list={['size-5 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1', grande ? 'text-white' : 'text-royal']} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <span class:list={['text-sm font-semibold tracking-widest', isLarge ? 'text-mist' : 'text-royal']}>{String(i + 1).padStart(2, '0')}</span>
+                <svg class:list={['size-5 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1', isLarge ? 'text-white' : 'text-royal']} viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M4 12 12 4m0 0H5m7 0v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                 </svg>
               </div>
 
-              {/* Icône en bas à droite : celle de Sanity, sinon le visuel verre par défaut */}
-              {t.icone ? (
+              {/* Bottom-right icon: the Sanity one, otherwise the default glass visual */}
+              {t.icon ? (
                 <img
-                  src={t.icone.src}
-                  alt={t.icone.alt}
+                  src={t.icon.src}
+                  alt={t.icon.alt}
                   loading="lazy"
                   decoding="async"
                   class:list={[
                     'pointer-events-none absolute object-contain transition duration-700 group-hover:rotate-6 group-hover:scale-105',
-                    grande ? 'bottom-7 right-7 size-40 lg:size-48' : 'bottom-6 right-6 size-16',
+                    isLarge ? 'bottom-7 right-7 size-40 lg:size-48' : 'bottom-6 right-6 size-16',
                   ]}
                 />
               ) : (
                 <Glass
                   kind={t.kind}
-                  shadow={grande}
-                  class={`pointer-events-none absolute transition duration-700 group-hover:rotate-6 group-hover:scale-105 ${grande ? '-bottom-8 -right-4 w-56 opacity-90' : '-bottom-4 -right-2 w-28 opacity-80'}`}
+                  shadow={isLarge}
+                  class={`pointer-events-none absolute transition duration-700 group-hover:rotate-6 group-hover:scale-105 ${isLarge ? '-bottom-8 -right-4 w-56 opacity-90' : '-bottom-4 -right-2 w-28 opacity-80'}`}
                 />
               )}
 
-              <div class:list={['relative mt-10', grande ? 'max-w-[17rem]' : 'pr-24']}>
-                <h3 class:list={['font-semibold tracking-tight', grande ? 'text-4xl leading-[1.05]' : 'text-2xl']}>{t.title}</h3>
-                {t.short && <p class:list={['mt-2 text-[0.95rem]', grande ? 'text-white/75' : 'text-navy/65']}>{t.short}</p>}
+              <div class:list={['relative mt-10', isLarge ? 'max-w-[17rem]' : 'pr-24']}>
+                <h3 class:list={['font-semibold tracking-tight', isLarge ? 'text-4xl leading-[1.05]' : 'text-2xl']}>{t.title}</h3>
+                {t.short && <p class:list={['mt-2 text-[0.95rem]', isLarge ? 'text-white/75' : 'text-navy/65']}>{t.short}</p>}
               </div>
             </a>
           </li>

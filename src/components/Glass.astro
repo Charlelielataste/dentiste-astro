@@ -1,7 +1,7 @@
 ---
 /**
- * Visuels « 3D verre » dessinés en SVG (placeholders de qualité en attendant de vrais rendus Blender / IA).
- * Pour passer aux vrais rendus : remplacer ce composant par un <img> WebP/AVIF à fond transparent.
+ * "3D glass" visuals drawn in SVG (quality placeholders until real Blender / AI renders are available).
+ * To switch to real renders: replace this component with a WebP/AVIF <img> on a transparent background.
  */
 import type { GlassKind } from '../data/content';
 
@@ -79,7 +79,7 @@ const threads = Array.from({ length: 7 }, (_, i) => 122 + i * 14);
 
   {shadow && <ellipse cx="100" cy="233" rx="52" ry="6" fill="#0A2358" opacity="0.28" filter={`url(#${id}-blur)`}></ellipse>}
 
-  {/* ── Dents (molaire, incisive, étincelles, enfant, gencive) ── */}
+  {/* ── Teeth (molar, incisor, sparkles, kid, gum) ── */}
   {isTooth && (
     <g>
       <path d={body} fill={`url(#${id}-body)`}></path>
@@ -134,7 +134,7 @@ const threads = Array.from({ length: 7 }, (_, i) => 122 + i * 14);
     </g>
   )}
 
-  {/* ── Gouttière / aligneur ── */}
+  {/* ── Aligner ── */}
   {kind === 'aligner' && (
     <g transform="translate(0 38)">
       <path d="M14 146 Q 100 18 186 146" stroke={`url(#${id}-glass)`} stroke-width="48" stroke-opacity="0.35" stroke-linecap="round"></path>

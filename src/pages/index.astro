@@ -2,16 +2,16 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Team from '../components/Team.astro';
-import Specialties from '../components/Specialties.astro';
+import Treatments from '../components/Treatments.astro';
 import Technologies from '../components/Technologies.astro';
 import Values from '../components/Values.astro';
-import Conseils from '../components/Conseils.astro';
+import Advice from '../components/Advice.astro';
 import Contact from '../components/Contact.astro';
 import { getSettings } from '../lib/content';
 
 const settings = await getSettings();
 
-// Données structurées pour le SEO local
+// Structured data for local SEO
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Dentist',
@@ -40,8 +40,8 @@ const jsonLd = {
   <Hero />
   <Team />
   <Technologies />
-  <Specialties />
+  <Treatments />
   <Values />
-  <Conseils />
+  <Advice />
   <Contact />
 </Base>

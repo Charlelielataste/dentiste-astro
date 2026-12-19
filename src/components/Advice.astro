@@ -1,8 +1,8 @@
 ---
 import SectionHead from './SectionHead.astro';
-import { getConseils } from '../lib/content';
+import { getAdvice } from '../lib/content';
 
-const conseils = await getConseils();
+const advice = await getAdvice();
 ---
 
 <section id="conseils" class="scroll-mt-24 px-3 py-6 sm:px-6">
@@ -23,12 +23,12 @@ const conseils = await getConseils();
     </div>
 
     <ul class="divide-y divide-navy/10 rounded-[2rem] bg-white/95 shadow-[0_24px_50px_-24px_rgba(3,12,40,0.6)] backdrop-blur-xl">
-      {conseils.map((c, i) => (
+      {advice.map((item, i) => (
         <li data-reveal data-delay={0.05 * i}>
-          <a href={c.href} class="group flex items-start justify-between gap-6 p-7 transition hover:bg-royal/5 first:rounded-t-[2rem] last:rounded-b-[2rem]">
+          <a href={item.href} class="group flex items-start justify-between gap-6 p-7 transition hover:bg-royal/5 first:rounded-t-[2rem] last:rounded-b-[2rem]">
             <div>
-              <h3 class="text-xl font-semibold tracking-tight">{c.title}</h3>
-              <p class="mt-2 max-w-xl text-navy/65">{c.excerpt}</p>
+              <h3 class="text-xl font-semibold tracking-tight">{item.title}</h3>
+              <p class="mt-2 max-w-xl text-navy/65">{item.excerpt}</p>
             </div>
             <span class="mt-1 grid size-11 shrink-0 place-items-center rounded-full bg-royal/10 text-royal transition group-hover:bg-royal group-hover:text-white">
               <svg class="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">

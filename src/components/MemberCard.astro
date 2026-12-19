@@ -1,24 +1,24 @@
 ---
-import MembrePortrait from './MembrePortrait.astro';
-import { nomComplet } from '../lib/content';
-import type { Membre } from '../data/content';
+import MemberPortrait from './MemberPortrait.astro';
+import { fullName } from '../lib/content';
+import type { Member } from '../data/content';
 
 interface Props {
-  membre: Membre;
+  member: Member;
   index: number;
 }
 
-const { membre, index } = Astro.props;
+const { member, index } = Astro.props;
 ---
 
 <a
-  href={`/equipe/${membre.slug}`}
+  href={`/equipe/${member.slug}`}
   class="group flex h-full flex-col rounded-[2rem] bg-white/95 p-3 backdrop-blur-xl shadow-[0_24px_50px_-24px_rgba(3,12,40,0.6)] transition duration-500 hover:-translate-y-1.5 hover:shadow-[0_34px_60px_-26px_rgba(3,12,40,0.7)] max-xl:shadow-[0_10px_20px_-12px_rgba(3,12,40,0.5)] max-xl:hover:shadow-[0_12px_22px_-12px_rgba(3,12,40,0.6)]"
 >
-  <MembrePortrait membre={membre} index={index} class="rounded-[1.5rem]" />
+  <MemberPortrait member={member} index={index} class="rounded-[1.5rem]" />
   <div class="flex flex-1 flex-col px-3 pb-3 pt-4">
-    <h4 class="text-lg font-semibold tracking-tight text-navy">{nomComplet(membre)}</h4>
-    {membre.specialites.length > 0 && <p class="mt-0.5 text-sm text-navy/65">{membre.specialites.join(' · ')}</p>}
+    <h4 class="text-lg font-semibold tracking-tight text-navy">{fullName(member)}</h4>
+    {member.specialties.length > 0 && <p class="mt-0.5 text-sm text-navy/65">{member.specialties.join(' · ')}</p>}
     <span class="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-royal">
       Voir le profil
       <svg class="size-4 transition-transform group-hover:translate-x-1" viewBox="0 0 16 16" fill="none" aria-hidden="true">
