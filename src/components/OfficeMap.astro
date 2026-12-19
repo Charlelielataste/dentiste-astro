@@ -1,0 +1,57 @@
+---
+interface Props {
+  lat: number;
+  lng: number;
+  title: string;
+  class?: string;
+}
+
+const { lat, lng, title, class: className = '' } = Astro.props;
+---
+
+{/* Without JS or WebGL, the pin stays centered on a plain background */}
+<div class:list={['office-map relative isolate overflow-hidden rounded-3xl bg-[#e6f0f8] ring-1 ring-royal/10', className]}>
+  <div data-map data-lat={lat} data-lng={lng} data-title={title} class="absolute! inset-0"></div>
+  <div data-map-marker class="pointer-events-none absolute bottom-1/2 left-1/2 -translate-x-1/2">
+    <svg class="h-14 w-11 drop-shadow-[0_8px_10px_rgba(10,35,88,0.35)]" viewBox="0 0 44 56" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="map-pin" x1="22" y1="0" x2="22" y2="56" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#2759a5"></stop>
+          <stop offset="1" stop-color="#0a2358"></stop>
+        </linearGradient>
+      </defs>
+      <path d="M22 1.5c11.3 0 20.5 9 20.5 20.2C42.5 36 27 47.5 22 54.5 17 47.5 1.5 36 1.5 21.7 1.5 10.5 10.7 1.5 22 1.5Z" fill="url(#map-pin)" stroke="#fff" stroke-width="2.5"></path>
+      <circle cx="22" cy="21.5" r="7" fill="#fff"></circle>
+    </svg>
+  </div>
+  <p class="absolute bottom-0 right-0 rounded-tl-xl bg-white/80 py-0.5 pl-2 pr-4 text-[0.625rem] leading-4 text-navy/70">
+    © <a href="https://www.openmaptiles.org" target="_blank" rel="noopener noreferrer" class="hover:text-navy">OpenMapTiles</a>{" "}
+    © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="hover:text-navy">OpenStreetMap</a>
+  </p>
+</div>
+
+<script>
+  const container = document.querySelector<HTMLElement>('[data-map]');
+  const marker = document.querySelector<HTMLElement>('[data-map-marker]');
+  if (container && marker) {
+    // The map library is heavy: only load it when the section gets close
+    const observer = new IntersectionObserver(
+      async ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        try {
+          const { createMap } = await import('../scripts/map');
+          // MapLibre positions its own copy; the static pin goes away once the map is there
+          const pin = document.createElement('div');
+          pin.append(marker.firstElementChild!.cloneNode(true));
+          createMap(container, pin);
+          marker.remove();
+        } catch (error) {
+          console.warn('Map unavailable', error);
+        }
+      },
+      { rootMargin: '400px' },
+    );
+    observer.observe(container);
+  }
+</script>

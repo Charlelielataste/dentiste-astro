@@ -7,6 +7,7 @@ import Technologies from '../components/Technologies.astro';
 import Values from '../components/Values.astro';
 import Advice from '../components/Advice.astro';
 import Contact from '../components/Contact.astro';
+import Emergency from '../components/Emergency.astro';
 import { getSettings } from '../lib/content';
 
 const settings = await getSettings();
@@ -15,7 +16,7 @@ const settings = await getSettings();
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Dentist',
-  name: 'Cabinet dentaire SuperDent',
+  name: 'Cabinet Dentaire du Redon',
   telephone: settings.phone,
   url: 'https://superdent.example/',
   address: {
@@ -33,8 +34,8 @@ const jsonLd = {
 ---
 
 <Base
-  title="Dentiste Marseille | Cabinet dentaire SuperDent"
-  description="Cabinet dentaire SuperDent à Marseille : implantologie, orthodontie, esthétique, parodontologie, pédodontie. Prenez rendez-vous."
+  title="Dentiste Marseille | Cabinet Dentaire du Redon"
+  description="Cabinet Dentaire du Redon à Marseille : implantologie, orthodontie, esthétique, parodontologie, pédodontie. Prenez rendez-vous."
   jsonLd={jsonLd}
 >
   <Hero />
@@ -44,4 +45,5 @@ const jsonLd = {
   <Values />
   <Advice />
   <Contact />
+  <Emergency />
 </Base>

@@ -1,6 +1,7 @@
 ---
 import SectionHead from './SectionHead.astro';
 import Button from './Button.astro';
+import OfficeMap from './OfficeMap.astro';
 import { getSettings } from '../lib/content';
 import { formatTime } from '../lib/opening';
 
@@ -19,16 +20,19 @@ const transportIcons: Record<string, string> = {
   // Tram front with pantograph
   tram: 'M7 1.5h6M10 1.5V5M5 7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6.5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM5 10.5h10M7.8 13h.01M12.2 13h.01M7 15.5 5.5 18M13 15.5l1.5 2.5',
 };
-
-// OpenStreetMap embed: no API key needed.
-const { lat, lng } = settings.coordinates;
-const bbox = [lng - 0.003, lat - 0.002, lng + 0.003, lat + 0.002].map((n) => n.toFixed(6)).join(',');
-const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?${new URLSearchParams({ bbox, layer: 'mapnik', marker: `${lat},${lng}` })}`;
+const accessIcons: Record<string, string> = {
+  // Open door on a floor line
+  groundFloor: 'M2.5 17h15M5 17V4.5A1.5 1.5 0 0 1 6.5 3h7A1.5 1.5 0 0 1 15 4.5V17M12 10.2h.01',
+  // Person in a wheelchair
+  wheelchair: 'M8.5 3.2h.01M8.5 6.5v5.5h4.5l2 4.5h1.5M8.5 8.8h4M6 9.8a4.2 4.2 0 1 0 5.8 5.2',
+  // "P" in a rounded square
+  parking: 'M5.5 3h9A2.5 2.5 0 0 1 17 5.5v9a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 3 14.5v-9A2.5 2.5 0 0 1 5.5 3ZM8 14V6.5h2.6a2.3 2.3 0 0 1 0 4.6H8',
+};
 ---
 
 <section id="contact" class="scroll-mt-24 py-24 sm:py-32">
   <div class="mx-auto max-w-7xl px-5 sm:px-8">
-    <SectionHead eyebrow="Contact & Urgences" title="Venez nous rencontrer." />
+    <SectionHead eyebrow="Contact" title="Venez nous rencontrer." />
 
     <div class="mt-14 grid gap-6 lg:grid-cols-2">
       <div data-reveal class="grid gap-6">
@@ -43,25 +47,6 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?${new URLSe
               {settings.phone}
             </Button>
           </div>
-        </div>
-
-        <div class="glass grid gap-6 rounded-[2rem] p-8 sm:grid-cols-2">
-          <div>
-            <h3 class="text-sm font-semibold uppercase tracking-[0.14em] text-royal">Adresse</h3>
-            <address class="mt-3 text-xl font-semibold not-italic leading-snug tracking-tight">
-              {settings.address.street}<br />{settings.address.zip} {settings.address.city}
-            </address>
-            <ul class="mt-4 space-y-1 text-sm text-navy/70">
-              {settings.access.map((a) => <li>• {a}</li>)}
-            </ul>
-            <div class="mt-6"><Button href={settings.mapsUrl} class="w-full" external>Itinéraire</Button></div>
-          </div>
-          <iframe
-            src={mapEmbedUrl}
-            title={`Carte : ${settings.address.street}, ${settings.address.zip} ${settings.address.city}`}
-            loading="lazy"
-            class="h-64 w-full rounded-3xl border-0 ring-1 ring-royal/10 sm:h-full sm:min-h-56"
-          ></iframe>
         </div>
 
         <div class="grid gap-6 sm:grid-cols-2">
@@ -116,29 +101,29 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?${new URLSe
         </div>
       </div>
 
-      <div id="urgences" data-reveal data-delay="0.1" class="scroll-mt-24 relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#fbf1ec] to-[#f4dfd5] p-8 ring-1 ring-copper/20 sm:p-10">
-        <p class="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em] text-copper">
-          <span class="size-2 animate-pulse-ring rounded-full bg-copper"></span>Urgences dentaires
-        </p>
-        <h3 class="mt-4 text-3xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-4xl">Une urgence&nbsp;? <span class="whitespace-nowrap">Appelez-nous.</span></h3>
-        <p class="mt-4 text-navy/70">
-          En cas de traumatisme dentaire ou d'urgence orthodontique, contactez le cabinet au plus tôt. Si nous sommes absents, rapprochez-vous du service d'odontologie ou de stomatologie de l'hôpital le plus proche.
-        </p>
-        <div class="mt-6 flex flex-wrap gap-3">
-          <Button href={settings.phoneHref} variant="copper" arrow={false}>Appeler le {settings.phone}</Button>
-          <Button href={settings.onCallUrl} variant="ghost" external>Service de garde (dimanche et jours fériés)</Button>
+      <div data-reveal data-delay="0.1" class="glass flex flex-col gap-6 rounded-[2rem] p-8">
+        <div>
+          <h3 class="text-sm font-semibold uppercase tracking-[0.14em] text-royal">Adresse</h3>
+          <address class="mt-3 text-xl font-semibold not-italic leading-snug tracking-tight">
+            {settings.address.street}<br class="sm:hidden" /><span class="hidden sm:inline">, </span>{settings.address.zip} {settings.address.city}
+          </address>
+          <ul class="mt-4 flex flex-wrap gap-2">
+            {settings.access.map((a) => (
+              <li class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-royal/8 py-1.5 pl-2.5 pr-3 text-xs font-semibold text-royal">
+                <svg class="size-4 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d={accessIcons[a.type]}></path>
+                </svg>
+                {a.label}
+              </li>
+            ))}
+          </ul>
         </div>
-
-        <div class="mt-8 grid gap-4">
-          <div class="rounded-3xl bg-white/70 p-6">
-            <h4 class="font-semibold tracking-tight">Dent expulsée</h4>
-            <p class="mt-1 text-sm text-navy/70">Récupérer la dent sans la nettoyer et la conserver dans du sérum physiologique ou du lait (sinon, dans la salive).</p>
-          </div>
-          <div class="rounded-3xl bg-white/70 p-6">
-            <h4 class="font-semibold tracking-tight">Dent déplacée</h4>
-            <p class="mt-1 text-sm text-navy/70">Replacer la dent correctement avec la pression des doigts, puis contacter le cabinet sans attendre.</p>
-          </div>
-        </div>
+        <OfficeMap
+          {...settings.coordinates}
+          title={`Carte : ${settings.address.street}, ${settings.address.zip} ${settings.address.city}`}
+          class="h-72 w-full lg:h-auto lg:min-h-52 lg:flex-1"
+        />
+        <Button href={settings.mapsUrl} class="w-full" external>Itinéraire</Button>
       </div>
     </div>
   </div>
