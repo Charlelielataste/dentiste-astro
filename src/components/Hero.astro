@@ -1,9 +1,22 @@
 ---
 import Button from './Button.astro';
 import LocationButton from './LocationButton.astro';
-import { getConfiguration, getSettings } from '../lib/content';
+import { getConfiguration, getMembersByCategory, getSettings } from '../lib/content';
 
-const [settings, { officePhoto }] = await Promise.all([getSettings(), getConfiguration()]);
+const [settings, { officePhoto }, dentists] = await Promise.all([
+  getSettings(),
+  getConfiguration(),
+  getMembersByCategory('dentist'),
+]);
+
+const dentistCount = dentists.length;
+const dentistLabel = dentistCount > 1 ? 'praticiens' : 'praticien';
+// Spelled out in the sentence up to ten, digits beyond
+const numberWords = ['', 'Un', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit', 'Neuf', 'Dix'];
+const intro = [
+  dentistCount > 0 && `${numberWords[dentistCount] ?? dentistCount} ${dentistLabel}`,
+  `${dentistCount > 0 ? 'six' : 'Six'} spécialités et des technologies de pointe`,
+].filter(Boolean).join(', ');
 const words = ['Cabinet', 'Dentaire', 'du', 'Redon'];
 const trust = [
   'Implants fabriqués en France',
@@ -40,7 +53,7 @@ const trust = [
       </h1>
 
       <p data-reveal data-delay="0.35" class="mt-7 max-w-xl text-lg leading-relaxed text-navy/70 sm:text-xl">
-        Sept praticiens, six spécialités et des technologies de pointe pour un suivi complet et personnalisé de votre dentition.
+        {intro} pour un suivi complet et personnalisé de votre dentition.
       </p>
 
       <div data-reveal data-delay="0.45" class="mt-9 flex flex-wrap items-center gap-3">
@@ -94,12 +107,14 @@ const trust = [
           <p class="text-lg font-semibold tracking-tight">dès 9h30</p>
         </div>
       </div>
-      <div data-depth="30" class="absolute right-0 top-[10%]">
-        <div class="glass rounded-2xl px-4 py-3 text-center">
-          <p class="text-3xl font-semibold leading-none tracking-tight text-gradient">7</p>
-          <p class="mt-1 text-xs text-navy/65">praticiens</p>
+      {dentistCount > 0 && (
+        <div data-depth="30" class="absolute right-0 top-[10%]">
+          <div class="glass rounded-2xl px-4 py-3 text-center">
+            <p class="text-3xl font-semibold leading-none tracking-tight text-gradient">{dentistCount}</p>
+            <p class="mt-1 text-xs text-navy/65">{dentistLabel}</p>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   </div>
 </section>
