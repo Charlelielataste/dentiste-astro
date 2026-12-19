@@ -12,9 +12,12 @@ import { sanity, portraitUrl, squareUrl } from './sanity';
 export type EntryType = 'traitements' | 'technologies';
 
 export const getSettings = async () => d.settings;
+export const getLegal = async () => d.legal;
 export const getStats = async () => d.stats;
 export const getTreatments = async () => d.treatments;
-export const getAdvice = async () => d.advice;
+/** Advice articles, newest first. */
+export const getAdvice = async () => [...d.advice].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+export const getAdviceCategories = async () => d.adviceCategories;
 export const getValues = async () => d.values;
 
 export async function getEntries(type: EntryType): Promise<Entry[]> {
