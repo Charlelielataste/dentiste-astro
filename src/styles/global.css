@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter-tight";
 
-/* Palette inspirée de la direction « Celestia » : bleus profonds + blanc glacé + une touche cuivrée */
+/* Palette inspired by the "Celestia" direction: deep blues + icy white + a touch of copper */
 @theme {
   --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
 
@@ -50,7 +50,7 @@
   }
 }
 
-/* Surfaces en verre dépoli */
+/* Frosted glass surfaces */
 @utility glass {
   background: rgb(255 255 255 / 0.55);
   backdrop-filter: blur(22px) saturate(160%);
@@ -77,6 +77,10 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  /* Tight tracking shrinks the box: keep the last letter fully painted */
+  padding-right: 0.06em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 @utility text-gradient-light {
@@ -86,7 +90,7 @@
   color: transparent;
 }
 
-/* États initiaux des animations : actifs uniquement si JS est chargé */
+/* Initial animation states: only active when JS is loaded */
 .js [data-reveal] {
   opacity: 0;
 }
