@@ -16,14 +16,14 @@ export default defineConfig({
         S.list()
           .title('Contenu')
           .items([
-            // Singleton : ouvre directement l'unique document « configuration ».
+            // Singleton: opens the only "configuration" document directly.
             S.listItem()
               .title('Configuration')
               .id('configuration')
               .child(S.document().schemaType('configuration').documentId('configuration').title('Configuration')),
             S.divider(),
-            S.documentTypeListItem('membre').title('Équipe'),
-            S.documentTypeListItem('technologie').title('Technologies'),
+            S.documentTypeListItem('member').title('Équipe'),
+            S.documentTypeListItem('technology').title('Technologies'),
           ]),
     }),
     visionTool(),
@@ -31,12 +31,12 @@ export default defineConfig({
 
   schema: {
     types: schemaTypes,
-    // Retire la configuration du menu « Créer ».
+    // Removes the configuration from the "Create" menu.
     templates: (templates) => templates.filter(({ schemaType }) => !singletonTypes.has(schemaType)),
   },
 
   document: {
-    // Pour la configuration : ni duplication, ni suppression.
+    // For the configuration: no duplication, no deletion.
     actions: (actions, { schemaType }) =>
       singletonTypes.has(schemaType)
         ? actions.filter(({ action }) => action && ['publish', 'discardChanges', 'restore'].includes(action))

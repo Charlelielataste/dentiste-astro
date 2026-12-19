@@ -1,8 +1,8 @@
 import { configuration } from './configuration';
-import { membre } from './membre';
-import { technologie } from './technologie';
+import { member } from './member';
+import { technology } from './technology';
 
-export const schemaTypes = [configuration, membre, technologie];
+export const schemaTypes = [configuration, member, technology];
 
-/** Types à document unique : pas de création ni de suppression depuis le Studio. */
+/** Single-document types: no creation or deletion from the Studio. */
 export const singletonTypes = new Set(['configuration']);

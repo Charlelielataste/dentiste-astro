@@ -1,13 +1,13 @@
 import { defineField, defineType } from 'sanity';
 
-/** Réglages généraux du site. Document unique (singleton), voir sanity.config.ts. */
+/** General site settings. Single document (singleton), see sanity.config.ts. */
 export const configuration = defineType({
   name: 'configuration',
   title: 'Configuration',
   type: 'document',
   fields: [
     defineField({
-      name: 'photoCabinet',
+      name: 'officePhoto',
       title: 'Photo du cabinet',
       description: "Affichée en haut de la page d'accueil, au format carré (cliquer sur ✎ pour choisir le point focal).",
       type: 'image',

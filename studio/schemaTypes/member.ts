@@ -1,33 +1,33 @@
 import { defineField, defineType } from 'sanity';
 
-export const membre = defineType({
-  name: 'membre',
+export const member = defineType({
+  name: 'member',
   title: "Membre de l'équipe",
   type: 'document',
   fields: [
     defineField({
-      name: 'categorie',
+      name: 'category',
       title: 'Catégorie',
       type: 'string',
       options: {
         list: [
-          { title: 'Dentiste', value: 'dentiste' },
-          { title: 'Accueil', value: 'accueil' },
+          { title: 'Praticien', value: 'dentist' },
+          { title: "Chargé d'accueil", value: 'frontDesk' },
         ],
         layout: 'radio',
         direction: 'horizontal',
       },
-      initialValue: 'dentiste',
+      initialValue: 'dentist',
       validation: (rule) => rule.required(),
     }),
     defineField({
-      name: 'prenom',
+      name: 'firstName',
       title: 'Prénom',
       type: 'string',
       validation: (rule) => rule.required(),
     }),
     defineField({
-      name: 'nom',
+      name: 'lastName',
       title: 'Nom',
       type: 'string',
       validation: (rule) => rule.required(),
@@ -38,7 +38,7 @@ export const membre = defineType({
       description: 'Générée à partir du prénom et du nom : /equipe/prenom-nom',
       type: 'slug',
       options: {
-        source: (doc) => `${doc.prenom ?? ''} ${doc.nom ?? ''}`,
+        source: (doc) => `${doc.firstName ?? ''} ${doc.lastName ?? ''}`,
         maxLength: 96,
       },
       validation: (rule) => rule.required(),
@@ -58,9 +58,9 @@ export const membre = defineType({
       ],
     }),
     defineField({
-      name: 'specialites',
+      name: 'specialties',
       title: 'Spécialités',
-      description: 'Pour l’accueil, indiquer le poste (ex. « Secrétaire »).',
+      description: 'Pour les chargés d’accueil, indiquer le poste (ex. « Secrétaire »).',
       type: 'array',
       of: [{ type: 'string' }],
       options: { layout: 'tags' },
@@ -73,7 +73,7 @@ export const membre = defineType({
       description: 'Laisser une ligne vide entre deux paragraphes.',
     }),
     defineField({
-      name: 'ordre',
+      name: 'sortOrder',
       title: "Ordre d'affichage",
       description: 'Les plus petits nombres apparaissent en premier.',
       type: 'number',
@@ -82,18 +82,18 @@ export const membre = defineType({
   orderings: [
     {
       title: "Ordre d'affichage",
-      name: 'ordreAsc',
+      name: 'sortOrderAsc',
       by: [
-        { field: 'categorie', direction: 'desc' },
-        { field: 'ordre', direction: 'asc' },
+        { field: 'category', direction: 'asc' },
+        { field: 'sortOrder', direction: 'asc' },
       ],
     },
   ],
   preview: {
-    select: { prenom: 'prenom', nom: 'nom', categorie: 'categorie', media: 'photo' },
-    prepare: ({ prenom, nom, categorie, media }) => ({
-      title: [prenom, nom].filter(Boolean).join(' '),
-      subtitle: categorie === 'accueil' ? 'Accueil' : 'Dentiste',
+    select: { firstName: 'firstName', lastName: 'lastName', category: 'category', media: 'photo' },
+    prepare: ({ firstName, lastName, category, media }) => ({
+      title: [firstName, lastName].filter(Boolean).join(' '),
+      subtitle: category === 'frontDesk' ? "Chargé d'accueil" : 'Praticien',
       media,
     }),
   },
