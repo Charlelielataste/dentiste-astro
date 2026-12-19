@@ -32,8 +32,10 @@ src/
 ## Brancher Sanity (plus tard)
 
 Remplacer le contenu de `src/lib/content.ts` par des requêtes GROQ. Les composants n'ont pas à changer.
-Schémas à créer : `reglages` (singleton), `praticien`, `membreEquipe`, `specialite`, `traitement`,
-`technologie`, `conseil`, `chiffreCle`, `valeur`.
+Schémas existants (`studio/schemaTypes/`) : `configuration` (singleton), `member`, `technology`.
+Schémas à créer : `treatment`, `advice`, `stat`, `value`.
+
+Convention : identifiants et commentaires en anglais ; textes affichés et URL en français.
 
 ## À faire / à valider avec le client
 
@@ -42,7 +44,7 @@ Schémas à créer : `reglages` (singleton), `praticien`, `membreEquipe`, `speci
 - **Chiffres clés** (7 praticiens, 15 personnes…) fictifs : à remplacer par ceux du client.
 - **Textes provisoires** des pages spécialités / traitements / technologies : à faire relire par le cabinet (déontologie : pas de promesse de résultat).
 - **Conseils** : liens factices (`#conseils`), à remplacer par de vraies pages.
-- **RDV en ligne** : liens factices vers `/#contact`, à brancher sur l'outil du client.
+- **Rendez-vous** : uniquement par téléphone ; le bouton « Prendre RDV » des pages de l'équipe mène à `/#contact`.
 - **Formulaire de contact** : non branché (démo) ; texte RGPD à rédiger.
 - **Mentions légales** : page à créer.
 - `<meta name="robots" content="noindex">` est présent dans `Base.astro` : à retirer à la mise en ligne.
