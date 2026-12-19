@@ -1,0 +1,20 @@
+---
+/** "Où sommes-nous ?" button: links to the address and access details. */
+import Button from './Button.astro';
+import { getSettings } from '../lib/content';
+
+interface Props {
+  variant?: 'primary' | 'light';
+}
+
+const { variant = 'primary' } = Astro.props;
+const settings = await getSettings();
+---
+
+<Button href={settings.locationUrl} variant={variant} arrow={false}>
+  <svg class="size-5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <path d="M10 18s6-5.2 6-10A6 6 0 0 0 4 8c0 4.8 6 10 6 10Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path>
+    <circle cx="10" cy="8" r="2.2" stroke="currentColor" stroke-width="1.6"></circle>
+  </svg>
+  Où sommes-nous&nbsp;?
+</Button>

@@ -1,6 +1,6 @@
 ---
 import { getSettings, getEntries } from '../lib/content';
-const [settings, traitements] = await Promise.all([getSettings(), getEntries('traitements')]);
+const [settings, treatments] = await Promise.all([getSettings(), getEntries('traitements')]);
 
 const links = [
   ['Équipe', '/#equipe'],
@@ -28,7 +28,7 @@ const links = [
             <div class="invisible absolute left-1/2 top-full w-[34rem] -translate-x-1/2 translate-y-1 pt-3 opacity-0 transition duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
               <div class="rounded-[1.75rem] bg-white/98 p-2.5 shadow-[0_30px_60px_-20px_rgba(10,35,88,0.45)] ring-1 ring-navy/5">
                 <ul class="grid grid-cols-2 gap-1">
-                  {traitements.map((t) => (
+                  {treatments.map((t) => (
                     <li>
                       <a href={`/traitements/${t.slug}`} class="block rounded-2xl px-4 py-3 transition hover:bg-royal/5">
                         <span class="block text-sm font-semibold text-navy">{t.title}</span>
@@ -55,12 +55,15 @@ const links = [
     </nav>
 
     <div class="ml-auto flex items-center gap-2 lg:justify-self-end">
-      <a href={settings.phoneHref} class="hidden px-2 text-sm font-semibold text-navy/80 md:inline lg:hidden xl:inline">{settings.phone}</a>
       <a
-        href={settings.rdvUrl}
-        class="rounded-full bg-gradient-to-b from-royal to-navy px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(39,89,165,0.8)] transition hover:-translate-y-0.5"
+        href={settings.phoneHref}
+        aria-label={`Appeler le ${settings.phone}`}
+        class="grid h-11 min-w-11 place-items-center whitespace-nowrap rounded-full bg-gradient-to-b from-royal to-navy text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(39,89,165,0.8)] transition hover:-translate-y-0.5 sm:px-5"
       >
-        <span class="sm:hidden">RDV</span><span class="hidden sm:inline">Prendre RDV</span>
+        <svg class="size-5 sm:hidden" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M5 3h3l1.5 4-2 1.2a10 10 0 0 0 4.3 4.3L13 10.5l4 1.5v3a2 2 0 0 1-2 2A12 12 0 0 1 3 5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path>
+        </svg>
+        <span class="hidden sm:inline">{settings.phone}</span>
       </a>
       <button
         id="menu-btn"
@@ -84,7 +87,7 @@ const links = [
           <a href={href} class="block rounded-2xl px-4 py-3 text-base font-medium text-navy hover:bg-white/70">{label}</a>
           {href === '/#traitements' && (
             <ul class="mb-1 ml-4 grid border-l border-navy/10 pl-2 sm:grid-cols-2">
-              {traitements.map((t) => (
+              {treatments.map((t) => (
                 <li>
                   <a href={`/traitements/${t.slug}`} class="block rounded-xl px-3 py-2 text-sm text-navy/75 hover:bg-white/70 hover:text-navy">{t.title}</a>
                 </li>
