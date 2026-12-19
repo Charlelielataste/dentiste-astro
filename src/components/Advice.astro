@@ -1,8 +1,10 @@
 ---
 import SectionHead from './SectionHead.astro';
+import AdviceBadge from './AdviceBadge.astro';
+import Button from './Button.astro';
 import { getAdvice } from '../lib/content';
 
-const advice = await getAdvice();
+const latestAdvice = (await getAdvice()).slice(0, 3);
 ---
 
 <section id="conseils" class="scroll-mt-24 px-3 py-6 sm:px-6">
@@ -20,13 +22,17 @@ const advice = await getAdvice();
         title="Bien préparer, bien récupérer."
         intro="Quelques fiches pratiques avant et après vos soins."
       />
+      <div data-reveal data-delay="0.24" class="mt-8">
+        <Button href="/conseils" variant="light">Voir tous les conseils</Button>
+      </div>
     </div>
 
     <ul class="divide-y divide-navy/10 rounded-[2rem] bg-white/95 shadow-[0_24px_50px_-24px_rgba(3,12,40,0.6)] backdrop-blur-xl">
-      {advice.map((item, i) => (
+      {latestAdvice.map((item, i) => (
         <li data-reveal data-delay={0.05 * i}>
-          <a href={item.href} class="group flex items-start justify-between gap-6 p-7 transition hover:bg-royal/5 first:rounded-t-[2rem] last:rounded-b-[2rem]">
+          <a href={`/conseils/${item.slug}`} class:list={[i === 0 && 'rounded-t-[2rem]', i === latestAdvice.length - 1 && 'rounded-b-[2rem]', 'group flex items-start justify-between gap-6 p-7 transition hover:bg-royal/5']}>
             <div>
+              <AdviceBadge category={item.category} class="mb-3" />
               <h3 class="text-xl font-semibold tracking-tight">{item.title}</h3>
               <p class="mt-2 max-w-xl text-navy/65">{item.excerpt}</p>
             </div>

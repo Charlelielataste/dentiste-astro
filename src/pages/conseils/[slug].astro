@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+import AdviceBackLink from '../../components/AdviceBackLink.astro';
+import AdviceBadge from '../../components/AdviceBadge.astro';
+import AdviceCard from '../../components/AdviceCard.astro';
+import VideoPlayer from '../../components/VideoPlayer.astro';
+import { getAdvice } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const advice = await getAdvice();
+  return advice.map((article) => ({
+    params: { slug: article.slug },
+    props: {
+      article,
+      // Same category first, then the newest ones
+      others: advice
+        .filter((a) => a.slug !== article.slug)
+        .sort((a, b) => Number(b.category === article.category) - Number(a.category === article.category))
+        .slice(0, 3),
+    },
+  }));
+}
+
+const { article, others } = Astro.props;
+const publishedOn = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(article.publishedAt));
+---
+
+<Base title={`${article.title} | Dentiste Marseille — Cabinet Dentaire du Redon`} description={article.excerpt}>
+  <article class="relative isolate overflow-hidden pb-16 pt-36 sm:pt-44">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+      <div class="absolute -right-24 -top-20 size-[34rem] rounded-full bg-sky/25 blur-3xl"></div>
+    </div>
+    <div class="mx-auto max-w-4xl px-5 sm:px-8">
+      <div class="flex items-center gap-1">
+        <AdviceBackLink />
+        <nav aria-label="Fil d'Ariane" class="text-sm text-navy/60">
+          <a href="/" class="hover:text-navy">Accueil</a> <span class="mx-1">/</span> <a href="/conseils" class="hover:text-navy">Conseils</a>
+        </nav>
+      </div>
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <AdviceBadge category={article.category} />
+        <time datetime={article.publishedAt} class="text-sm text-navy/60">{publishedOn}</time>
+      </div>
+      <h1 class="mt-5 text-4xl font-semibold leading-[1.05] tracking-[-0.035em] sm:text-6xl">
+        <span class="text-gradient">{article.title}</span>
+      </h1>
+      <p class="mt-8 text-xl leading-relaxed text-navy/70">{article.excerpt}</p>
+      {article.pdfUrl && (
+        <a
+          href={article.pdfUrl}
+          download={`${article.slug}.pdf`}
+          class="mt-8 inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-royal to-navy px-6 py-3.5 text-[0.95rem] font-semibold text-white shadow-[0_14px_30px_-10px_rgba(39,89,165,0.7)] transition duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky"
+        >
+          <svg class="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M3 13.5h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          Télécharger la version PDF
+        </a>
+      )}
+      {article.videoUrl && <div class="mt-12"><VideoPlayer url={article.videoUrl} title={article.title} /></div>}
+      <div class="rich-text mt-12" set:html={article.body} />
+    </div>
+  </article>
+
+  {others.length > 0 && (
+    <section class="pb-24 pt-8">
+      <div class="mx-auto max-w-7xl px-5 sm:px-8">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-sm font-semibold uppercase tracking-[0.14em] text-royal">À lire aussi</h2>
+          <a href="/conseils" class="text-sm font-semibold text-royal hover:text-navy">Voir tous les conseils</a>
+        </div>
+        <ul class="mt-6 grid gap-5 md:grid-cols-3">
+          {others.map((other) => <li><AdviceCard article={other} /></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>

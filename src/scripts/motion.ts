@@ -14,49 +14,52 @@ if (!reduce) {
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
 
-  // Hero title: word-by-word reveal
-  gsap.fromTo(
-    '.word-in',
-    { yPercent: 115, autoAlpha: 0 },
-    { yPercent: 0, autoAlpha: 1, duration: 1.1, ease: 'power4.out', stagger: 0.08, delay: 0.1 },
-  );
-
-  // Scroll reveals
-  gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
+  // Entrances are skipped when going back to a page: replaying them would shift the restored scroll position
+  if (!document.documentElement.classList.contains('restored')) {
+    // Hero title: word-by-word reveal
     gsap.fromTo(
-      el,
-      { autoAlpha: 0, y: 36 },
-      {
-        autoAlpha: 1,
-        y: 0,
-        duration: 0.95,
-        ease: 'power3.out',
-        delay: Number(el.dataset.delay ?? 0),
-        scrollTrigger: { trigger: el, start: 'top 90%', once: true },
-      },
+      '.word-in',
+      { yPercent: 115, autoAlpha: 0 },
+      { yPercent: 0, autoAlpha: 1, duration: 1.1, ease: 'power4.out', stagger: 0.08, delay: 0.1 },
     );
-  });
 
-  // Animated counters
-  gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el) => {
-    const to = Number(el.dataset.count);
-    const state = { v: 0 };
-    el.textContent = '0';
-    ScrollTrigger.create({
-      trigger: el,
-      start: 'top 92%',
-      once: true,
-      onEnter: () =>
-        gsap.to(state, {
-          v: to,
-          duration: 1.8,
-          ease: 'power2.out',
-          onUpdate: () => {
-            el.textContent = String(Math.round(state.v));
-          },
-        }),
+    // Scroll reveals
+    gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
+      gsap.fromTo(
+        el,
+        { autoAlpha: 0, y: 36 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.95,
+          ease: 'power3.out',
+          delay: Number(el.dataset.delay ?? 0),
+          scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+        },
+      );
     });
-  });
+
+    // Animated counters
+    gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el) => {
+      const to = Number(el.dataset.count);
+      const state = { v: 0 };
+      el.textContent = '0';
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 92%',
+        once: true,
+        onEnter: () =>
+          gsap.to(state, {
+            v: to,
+            duration: 1.8,
+            ease: 'power2.out',
+            onUpdate: () => {
+              el.textContent = String(Math.round(state.v));
+            },
+          }),
+      });
+    });
+  }
 
   // Subtle parallax
   gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach((el) => {

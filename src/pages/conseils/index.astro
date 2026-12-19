@@ -1,0 +1,91 @@
+---
+import Base from '../../layouts/Base.astro';
+import AdviceCard from '../../components/AdviceCard.astro';
+import { getAdvice, getAdviceCategories } from '../../lib/content';
+
+const [advice, categories] = await Promise.all([getAdvice(), getAdviceCategories()]);
+const sections = categories
+  .map((category) => ({ ...category, articles: advice.filter((a) => a.category === category.id) }))
+  .filter((section) => section.articles.length > 0);
+const filters = [{ id: 'all', title: 'Tous les conseils' }, ...sections];
+---
+
+<Base
+  title="Conseils | Dentiste Marseille — Cabinet Dentaire du Redon"
+  description="Conseils post-opératoires et d'hygiène bucco-dentaire du Cabinet Dentaire du Redon à Marseille."
+>
+  {/* Clipped sideways only, so the halo fades out behind the list */}
+  <section class="relative isolate overflow-x-clip pb-12 pt-36 sm:pt-44">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+      <div class="absolute -right-24 -top-20 size-[34rem] rounded-full bg-sky/25 blur-3xl"></div>
+    </div>
+    <div class="mx-auto max-w-7xl px-5 sm:px-8">
+      <nav aria-label="Fil d'Ariane" class="text-sm text-navy/60">
+        <a href="/" class="hover:text-navy">Accueil</a> <span class="mx-1">/</span> <span>Conseils</span>
+      </nav>
+      <h1 class="mt-6 text-5xl font-semibold leading-[1] tracking-[-0.035em] sm:text-7xl">
+        <span class="text-gradient">Nos conseils</span>
+      </h1>
+      <p class="mt-8 max-w-xl text-lg leading-relaxed text-navy/70">Des fiches pratiques pour bien récupérer après vos soins et prendre soin de vos dents au quotidien.</p>
+      {/* Filtering needs JS: without it, the buttons are hidden and every article is listed */}
+      <div id="advice-filters" role="group" aria-label="Filtrer les conseils" class="mt-8 hidden flex-wrap gap-3 [.js_&]:flex">
+        {filters.map((filter) => (
+          <button
+            type="button"
+            data-filter={filter.id}
+            aria-pressed={filter.id === 'all' ? 'true' : 'false'}
+            class="glass cursor-pointer rounded-full px-5 py-2.5 text-sm font-semibold text-navy/75 transition hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky aria-pressed:glass-tinted aria-pressed:text-white"
+          >
+            {filter.title}
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div class="relative mx-auto flex max-w-7xl flex-col gap-20 px-5 pb-24 pt-8 sm:px-8">
+    {sections.map((section) => (
+      <section data-category={section.id} aria-labelledby={`${section.id}-title`}>
+        <h2 id={`${section.id}-title`} class="text-3xl font-semibold tracking-tight sm:text-4xl">{section.title}</h2>
+        <p class="mt-3 max-w-xl text-navy/65">{section.intro}</p>
+        <ul class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {section.articles.map((article) => (
+            <li><AdviceCard article={article} /></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  {/* Inline so the saved filter applies before the first paint */}
+  <script is:inline>
+    (() => {
+      const STORAGE_KEY = 'advice-filter';
+      const buttons = [...document.querySelectorAll('[data-filter]')];
+      const sections = document.querySelectorAll('[data-category]');
+
+      const applyFilter = (filter) => {
+        buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === filter)));
+        sections.forEach((section) => {
+          section.hidden = filter !== 'all' && section.dataset.category !== filter;
+        });
+      };
+
+      // Storage can be unavailable (private browsing, blocked): the filter still works without it
+      let saved = null;
+      try {
+        saved = localStorage.getItem(STORAGE_KEY);
+      } catch {}
+      if (buttons.some((button) => button.dataset.filter === saved)) applyFilter(saved);
+
+      buttons.forEach((button) =>
+        button.addEventListener('click', () => {
+          applyFilter(button.dataset.filter);
+          try {
+            localStorage.setItem(STORAGE_KEY, button.dataset.filter);
+          } catch {}
+        }),
+      );
+    })();
+  </script>
+</Base>

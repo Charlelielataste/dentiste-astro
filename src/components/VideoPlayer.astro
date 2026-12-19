@@ -1,0 +1,55 @@
+---
+import Button from './Button.astro';
+import { parseVideoUrl } from '../lib/video';
+
+interface Props {
+  url: string | null;
+  title: string;
+}
+
+const { url, title } = Astro.props;
+const video = parseVideoUrl(url);
+---
+
+{video?.kind === 'embed' && (
+  <div data-video class="relative aspect-video overflow-hidden rounded-[2rem] bg-[linear-gradient(160deg,#0a2358_0%,#1d4a93_55%,#2f78bd_100%)] shadow-[0_30px_60px_-30px_rgba(10,35,88,0.6)]">
+    {/* The third-party player (and its cookies) only loads on click. Without JS, the link opens the video. */}
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-embed={video.src}
+      data-title={title}
+      class="group absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center sm:gap-4 text-white focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-white"
+    >
+      <span class="grid size-14 shrink-0 place-items-center rounded-full bg-white text-royal shadow-xl transition duration-300 group-hover:scale-110 sm:size-20">
+        <svg class="ml-1 size-7 sm:size-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5Z"></path></svg>
+      </span>
+      <span class="text-lg font-semibold">Lire la vidéo</span>
+      <span class="text-xs text-white/75">La lecture charge le lecteur {video.provider}, qui peut déposer des cookies.</span>
+    </a>
+  </div>
+)}
+{video?.kind === 'file' && (
+  <video controls preload="metadata" src={video.src} aria-label={title} class="aspect-video w-full rounded-[2rem] bg-navy"></video>
+)}
+{video?.kind === 'link' && <Button href={video.src} variant="ghost" external>Voir la vidéo</Button>}
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('[data-video] [data-embed]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      // Keep "open in a new tab" shortcuts working
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      const iframe = document.createElement('iframe');
+      iframe.src = link.dataset.embed!;
+      iframe.title = link.dataset.title ?? '';
+      iframe.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.className = 'absolute inset-0 size-full';
+      link.replaceWith(iframe);
+      iframe.focus();
+    });
+  });
+</script>
