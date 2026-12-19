@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<Base title={`${title} | Cabinet Dentaire du Redon`} description={description}>
+  <article class="relative isolate overflow-hidden pb-24 pt-36 sm:pt-44">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+      <div class="absolute -right-24 -top-20 size-[34rem] rounded-full bg-sky/25 blur-3xl"></div>
+    </div>
+    <div class="mx-auto max-w-4xl px-5 sm:px-8">
+      <nav aria-label="Fil d'Ariane" class="text-sm text-navy/60">
+        <a href="/" class="hover:text-navy">Accueil</a> <span class="mx-1">/</span> <span aria-current="page">{title}</span>
+      </nav>
+      <h1 class="mt-5 text-4xl font-semibold leading-[1.05] tracking-[-0.035em] sm:text-6xl">
+        <span class="text-gradient">{title}</span>
+      </h1>
+      <div class="rich-text mt-12"><slot /></div>
+    </div>
+  </article>
+</Base>

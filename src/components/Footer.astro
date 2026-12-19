@@ -9,10 +9,7 @@ const year = new Date().getFullYear();
   <div aria-hidden="true" class="pointer-events-none absolute -right-32 -top-40 size-[34rem] rounded-full bg-royal/40 blur-3xl"></div>
   <div class="relative mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.3fr_1fr_1fr]">
     <div>
-      <div class="flex items-center gap-3">
-        <img src="/favicon.svg" alt="" class="h-9 w-auto" width="32" height="38" />
-        <span class="text-2xl font-semibold tracking-tight">SuperDent</span>
-      </div>
+      <p class="text-2xl font-semibold tracking-tight">Cabinet Dentaire du Redon</p>
       <p class="mt-5 max-w-sm text-white/65">
         Cabinet dentaire à Marseille — tous les actes de dentisterie et d'esthétique modernes, avec un suivi complet et personnalisé.
       </p>
@@ -33,17 +30,16 @@ const year = new Date().getFullYear();
     <div>
       <h3 class="text-sm font-semibold uppercase tracking-[0.14em] text-mist">Liens</h3>
       <ul class="mt-4 space-y-2 text-white/75">
-        <li><a class="hover:text-white" href="/#equipe">Équipe</a></li>
-        <li><a class="hover:text-white" href="/#traitements">Traitements</a></li>
+        <li><a class="hover:text-white" href="/conseils">Conseils</a></li>
         <li><a class="hover:text-white" href="/#urgences">Urgences</a></li>
-        <li><a class="hover:text-white" href={settings.locationUrl}>Où sommes-nous&nbsp;?</a></li>
-        <li><a class="hover:text-white" href="#">Mentions légales</a></li>
+        <li><a class="hover:text-white" href="/mentions-legales">Mentions légales</a></li>
+        <li><a class="hover:text-white" href="/politique-de-confidentialite">Politique de confidentialité</a></li>
       </ul>
     </div>
   </div>
   <div class="relative border-t border-white/10">
     <p class="mx-auto max-w-7xl px-5 py-6 text-sm text-white/45 sm:px-8">
-      © {year} SuperDent — Maquette de démonstration : contenus et visuels provisoires.
+      © {year} Cabinet Dentaire du Redon — Maquette de démonstration : contenus et visuels provisoires.
     </p>
   </div>
 </footer>

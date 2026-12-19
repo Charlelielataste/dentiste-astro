@@ -1,0 +1,11 @@
+---
+/** Legal detail, or a visible reminder while it is missing. */
+interface Props {
+  value: string | null;
+  label: string;
+}
+
+const { value, label } = Astro.props;
+---
+
+{value ?? <mark class="rounded-md bg-amber-100 px-1.5 py-0.5 text-amber-900">[À compléter : {label}]</mark>}

@@ -1,0 +1,57 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import LegalValue from '../components/LegalValue.astro';
+import { fullName, getLegal, getMembersByCategory, getSettings } from '../lib/content';
+
+const [settings, legal, dentists] = await Promise.all([getSettings(), getLegal(), getMembersByCategory('dentist')]);
+---
+
+<LegalPage title="Mentions légales" description="Éditeur, hébergeur et informations professionnelles du Cabinet Dentaire du Redon à Marseille.">
+  <h2>Éditeur du site</h2>
+  <ul>
+    <li>Dénomination : <LegalValue value={legal.companyName} label="dénomination sociale, ou nom et prénom suivis de « EI »" /></li>
+    <li>Forme juridique et capital : <LegalValue value={legal.legalForm} label="forme juridique et montant du capital social, si société" /></li>
+    <li>Siège : <LegalValue value={legal.registeredOffice} label="adresse du siège ou de domiciliation" /></li>
+    <li>SIRET : <LegalValue value={legal.siret} label="numéro SIRET" /></li>
+    <li>Immatriculation : <LegalValue value={legal.registration} label="numéro RNE, et RCS le cas échéant" /></li>
+    <li>TVA intracommunautaire : <LegalValue value={legal.vatNumber} label="numéro de TVA, si le cabinet en a un" /></li>
+    <li>Téléphone : <a href={settings.phoneHref}>{settings.phone}</a></li>
+    <li>E-mail : <LegalValue value={legal.email} label="adresse e-mail du cabinet" /></li>
+    <li>Directeur ou directrice de la publication : <LegalValue value={legal.publicationDirector} label="nom et prénom" /></li>
+  </ul>
+
+  <h2>Informations professionnelles</h2>
+  <p>
+    Les praticiens du cabinet portent le titre professionnel de chirurgien-dentiste, délivré en
+    <LegalValue value={legal.titleCountry} label="État ayant délivré le titre, à vérifier pour chaque praticien" />. Ils sont inscrits à l'Ordre national des chirurgiens-dentistes,
+    <LegalValue value={legal.orderCouncil} label="conseil départemental de l'Ordre" />.
+  </p>
+  <p>
+    Ils sont soumis au code de déontologie des chirurgiens-dentistes, intégré au code de la santé publique (articles R. 4127-201 et suivants),
+    consultable sur <a href="https://www.legifrance.gouv.fr" target="_blank" rel="noopener noreferrer">legifrance.gouv.fr</a>.
+  </p>
+  <ul>
+    {dentists.map((dentist) => (
+      <li>{fullName(dentist)}, n° RPPS : <LegalValue value={legal.rppsNumbers[dentist.slug] ?? null} label="numéro RPPS" /></li>
+    ))}
+  </ul>
+
+  <h2>Hébergeur</h2>
+  <p><LegalValue value={legal.host} label="nom, adresse et téléphone de l'hébergeur" /></p>
+
+  <h2>Propriété intellectuelle</h2>
+  <p>Les textes, photos, illustrations et logos de ce site ne peuvent pas être reproduits sans l'accord du cabinet ou de leurs auteurs.</p>
+  <p>
+    Fond de carte : <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>,
+    © <a href="https://www.openmaptiles.org" target="_blank" rel="noopener noreferrer">OpenMapTiles</a>,
+    données © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">contributeurs OpenStreetMap</a>.
+  </p>
+
+  <h2>Contenu du site</h2>
+  <p>
+    Les conseils publiés ici sont généraux et ne remplacent pas une consultation. En cas de doute sur votre situation, appelez le cabinet.
+  </p>
+
+  <h2>Données personnelles</h2>
+  <p>Tout est expliqué dans la <a href="/politique-de-confidentialite">politique de confidentialité</a>.</p>
+</LegalPage>

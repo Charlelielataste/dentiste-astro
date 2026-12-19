@@ -1,0 +1,83 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import LegalValue from '../components/LegalValue.astro';
+import { getLegal, getSettings } from '../lib/content';
+
+const [settings, legal] = await Promise.all([getSettings(), getLegal()]);
+---
+
+<LegalPage title="Politique de confidentialité" description="Données personnelles et cookies sur le site du Cabinet Dentaire du Redon à Marseille.">
+  <p>
+    Ce site n'a ni compte, ni formulaire, ni publicité, ni outil de mesure d'audience. Il ne dépose pas de cookie de suivi :
+    c'est pourquoi aucune fenêtre ne vous demande d'en accepter.
+  </p>
+
+  <h2>Responsable du traitement</h2>
+  <p>
+    <LegalValue value={legal.companyName} label="dénomination du cabinet" />, {settings.address.street}, {settings.address.zip} {settings.address.city}.
+    Pour toute question sur vos données : <LegalValue value={legal.privacyContact} label="e-mail de contact, ou du délégué à la protection des données s'il y en a un" />
+    ou <a href={settings.phoneHref}>{settings.phone}</a>.
+  </p>
+
+  <h2>Ce qui se passe pendant votre visite</h2>
+
+  <h3>Hébergement du site</h3>
+  <p>
+    Pour afficher les pages et protéger le site, l'hébergeur traite des données techniques : adresse IP, date, page demandée, navigateur.
+    Base légale : l'intérêt légitime du cabinet à proposer un site fiable et sûr.
+    Destinataire : <LegalValue value={legal.host} label="hébergeur" />.
+    Durée de conservation : <LegalValue value={legal.logRetention} label="durée des journaux chez l'hébergeur" />.
+  </p>
+
+  <h3>Photos et illustrations</h3>
+  <p>
+    Certaines images sont chargées depuis les serveurs de Sanity, l'outil de gestion du contenu du site, qui reçoit alors votre adresse IP.
+    Base légale : l'intérêt légitime du cabinet à illustrer ses pages.
+    Transfert hors de l'Union européenne et garanties : <LegalValue value={legal.imageTransfer} label="à vérifier dans le contrat Sanity" />.
+  </p>
+
+  <h3>Carte</h3>
+  <p>
+    Quand vous approchez de la section contact, le fond de carte est chargé depuis OpenFreeMap (Hyperknot Software, Hongrie), par
+    l'intermédiaire du réseau Cloudflare. Votre adresse IP leur est transmise pour l'envoi des images. Le service indique ne pas utiliser
+    de cookies et ne pas inscrire les adresses IP dans ses journaux courants ; elles peuvent apparaître dans les journaux d'erreurs ou d'incidents,
+    supprimés après 7 à 30 jours.
+    Base légale : l'intérêt légitime du cabinet à vous aider à le trouver.
+    Voir la <a href="https://openfreemap.org/privacy/" target="_blank" rel="noopener noreferrer">politique d'OpenFreeMap</a>.
+  </p>
+  <p>Le bouton « Itinéraire » ouvre Google Maps dans un nouvel onglet. Rien n'est envoyé à Google tant que vous ne cliquez pas dessus.</p>
+
+  <h3>Vidéos</h3>
+  <p>
+    Les vidéos des conseils sont hébergées par des services comme YouTube, Vimeo ou Dailymotion. Leur lecteur ne se charge que si vous cliquez
+    sur « Lire la vidéo ». Le service reçoit alors votre adresse IP, peut déposer des cookies et peut traiter des données hors de l'Union européenne.
+    Base légale : votre consentement, donné par ce clic. Pour l'interrompre, rechargez la page ; vous pouvez aussi supprimer les cookies dans votre navigateur.
+  </p>
+
+  <h3>Filtre des conseils</h3>
+  <p>
+    La catégorie choisie sur la page des conseils est mémorisée dans votre navigateur pour la retrouver à votre retour. Elle n'est
+    jamais envoyée au cabinet et reste en place jusqu'à ce que vous effaciez les données du site dans votre navigateur.
+  </p>
+
+  <h2>Quand vous appelez le cabinet</h2>
+  <p>
+    Les rendez-vous se prennent par téléphone. Les informations que vous donnez alors, et celles de votre dossier de soins, ne passent pas par ce site.
+    Le cabinet vous informe sur place de leur utilisation.
+  </p>
+
+  <h2>Vos droits</h2>
+  <p>
+    Vous pouvez demander l'accès à vos données, leur rectification, leur effacement ou la limitation de leur utilisation, vous opposer aux traitements fondés
+    sur l'intérêt légitime et retirer votre consentement à tout moment. Contactez le cabinet aux coordonnées ci-dessus.
+  </p>
+  <p>
+    Consulter ce site n'oblige à fournir aucune information, en dehors des données techniques nécessaires à son affichage. Aucune décision automatisée n'est prise à partir de ces données.
+  </p>
+  <p>
+    Si la réponse ne vous convient pas, vous pouvez adresser une réclamation à la
+    <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener noreferrer">CNIL</a>.
+  </p>
+
+  <p>Dernière mise à jour : <LegalValue value={legal.updatedOn} label="date de mise en ligne" />.</p>
+</LegalPage>
