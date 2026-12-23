@@ -21,8 +21,8 @@ export const technology = defineType({
     }),
     defineField({
       name: 'shortDescription',
-      title: 'Description courte',
-      description: 'Une phrase, affichée sur la carte de la page d’accueil.',
+      title: 'Introduction',
+      description: 'Une phrase, affichée sur la carte de la page d’accueil et en tête de la page de la technologie.',
       type: 'text',
       rows: 2,
       validation: (rule) => rule.max(140).warning('Au-delà de 140 caractères, la carte risque d’être chargée.'),
@@ -30,24 +30,38 @@ export const technology = defineType({
     defineField({
       name: 'longDescription',
       title: 'Description longue',
-      description: 'Affichée sur la page de la technologie. Laisser une ligne vide entre deux paragraphes.',
-      type: 'text',
-      rows: 8,
+      description: 'Affichée sur la page de la technologie.',
+      type: 'richText',
     }),
     defineField({
-      name: 'icon',
-      title: 'Icône',
-      description: 'SVG de préférence (ou PNG/WebP à fond transparent). Affichée en bas à droite de la carte et sur la page de la technologie.',
+      name: 'image',
+      title: 'Photo',
+      description: 'Format paysage. Affichée en fond de la carte de la page d’accueil et sur la page de la technologie (recadrée en 4:3 autour du point focal).',
       type: 'image',
-      options: { accept: 'image/svg+xml,image/png,image/webp' },
+      options: { hotspot: true },
       fields: [
         defineField({
           name: 'alt',
           title: 'Texte alternatif',
-          description: 'Laisser vide si l’icône est purement décorative.',
+          description: 'Décrit la photo pour les lecteurs d’écran (ex. « Scanner intra-oral posé sur le fauteuil »).',
           type: 'string',
         }),
       ],
+    }),
+    defineField({
+      name: 'learnMoreUrl',
+      title: 'Lien « En savoir plus »',
+      description:
+        'Page externe sur la technologie (site du fabricant, par exemple), ouverte dans un nouvel onglet. Sans lien, le cadre « Intéressé(e) par cette technologie ? » n’est pas affiché.',
+      type: 'url',
+      validation: (rule) => rule.uri({ scheme: ['http', 'https'] }),
+    }),
+    defineField({
+      name: 'highlighted',
+      title: 'Carte bleue',
+      description: 'Affiche la carte de la page d’accueil sur fond bleu. Sinon, elle est blanche.',
+      type: 'boolean',
+      initialValue: false,
     }),
     defineField({
       name: 'sortOrder',
@@ -64,7 +78,7 @@ export const technology = defineType({
     },
   ],
   preview: {
-    select: { title: 'name', sortOrder: 'sortOrder', media: 'icon' },
+    select: { title: 'name', sortOrder: 'sortOrder', media: 'image' },
     prepare: ({ title, sortOrder, media }) => ({
       title,
       subtitle: sortOrder != null ? `Position ${sortOrder}` : undefined,

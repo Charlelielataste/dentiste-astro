@@ -68,9 +68,8 @@ export const member = defineType({
     defineField({
       name: 'description',
       title: 'Description',
-      type: 'text',
-      rows: 6,
-      description: 'Laisser une ligne vide entre deux paragraphes.',
+      description: 'Présentation affichée sur la page du membre.',
+      type: 'richText',
     }),
     defineField({
       name: 'sortOrder',
