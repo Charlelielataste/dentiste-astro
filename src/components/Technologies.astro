@@ -1,4 +1,5 @@
 ---
+import SanityImage from './SanityImage.astro';
 import Glass from './Glass.astro';
 import SectionHead from './SectionHead.astro';
 import { getTechnologies } from '../lib/content';
@@ -21,7 +22,7 @@ const span = (i: number) => {
 };
 ---
 
-<section id="technologies" class="scroll-mt-24 py-24 sm:py-32">
+<section id="technologies" class="scroll-mt-24 py-20 sm:py-24">
   <div class="mx-auto max-w-7xl px-5 sm:px-8">
     <SectionHead
       eyebrow="Technologies"
@@ -31,46 +32,64 @@ const span = (i: number) => {
 
     <ul class="mt-14 grid auto-rows-[minmax(13rem,auto)] gap-5 md:grid-cols-6">
       {techs.map((t, i) => {
-        const isLarge = i === 0;
+        const isLarge = i === 0; // Layout and typography only
+        const isBlue = t.highlighted === true; // Colors: blue card chosen in the Studio, white by default
         return (
           <li data-reveal data-delay={0.06 * i} class={span(i)}>
             <a
               href={`/technologies/${t.slug}`}
               class:list={[
                 'group relative flex h-full flex-col justify-between overflow-hidden rounded-[2rem] p-7 transition duration-500 hover:-translate-y-1.5',
-                isLarge ? 'bg-gradient-to-br from-navy via-ocean to-sky text-white' : 'glass',
+                isBlue ? 'bg-gradient-to-br from-navy via-ocean to-sky text-white' : 'glass',
               ]}
             >
-              <div class="flex items-start justify-between">
-                <span class:list={['text-sm font-semibold tracking-widest', isLarge ? 'text-mist' : 'text-royal']}>{String(i + 1).padStart(2, '0')}</span>
-                <svg class:list={['size-5 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1', isLarge ? 'text-white' : 'text-royal']} viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M4 12 12 4m0 0H5m7 0v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
-                </svg>
+              {/* Position and arrow on solid chips, so they stay readable over the photo */}
+              <div class="relative z-10 flex items-center justify-between">
+                <span
+                  class:list={[
+                    'inline-flex h-8 items-center rounded-full px-3 text-sm font-semibold tracking-widest backdrop-blur-sm',
+                    isBlue ? 'bg-white/20 text-white' : 'bg-white/85 text-navy',
+                  ]}
+                >
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span class="grid size-8 place-items-center rounded-full bg-white text-royal shadow-[0_8px_20px_-8px_rgba(10,35,88,0.45)]">
+                  <svg class="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M4 12 12 4m0 0H5m7 0v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                </span>
               </div>
 
-              {/* Bottom-right icon: the Sanity one, otherwise the default glass visual */}
-              {t.icon ? (
-                <img
-                  src={t.icon.src}
-                  alt={t.icon.alt}
-                  loading="lazy"
-                  decoding="async"
-                  class:list={[
-                    'pointer-events-none absolute object-contain transition duration-700 group-hover:rotate-6 group-hover:scale-105',
-                    isLarge ? 'bottom-7 right-7 size-40 lg:size-48' : 'bottom-6 right-6 size-16',
-                  ]}
-                />
+              {/* Sanity photo as a translucent background, otherwise the default glass visual */}
+              {t.image ? (
+                <>
+                  <SanityImage
+                    src={t.image.src}
+                    alt={t.image.alt}
+                    width={1200}
+                    height={900}
+                    sizes="(min-width: 80rem) 38rem, (min-width: 48rem) 50vw, 100vw"
+                    class={`pointer-events-none absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105 ${isBlue ? 'opacity-45 mix-blend-luminosity' : 'opacity-35'}`}
+                  />
+                  <div
+                    aria-hidden="true"
+                    class:list={[
+                      'pointer-events-none absolute inset-0 bg-gradient-to-t',
+                      isBlue ? 'from-navy/90 via-navy/30 to-transparent' : 'from-white/85 via-white/40 to-white/10',
+                    ]}
+                  ></div>
+                </>
               ) : (
                 <Glass
                   kind={t.kind}
-                  shadow={isLarge}
+                  shadow={isBlue}
                   class={`pointer-events-none absolute transition duration-700 group-hover:rotate-6 group-hover:scale-105 ${isLarge ? '-bottom-8 -right-4 w-56 opacity-90' : '-bottom-4 -right-2 w-28 opacity-80'}`}
                 />
               )}
 
-              <div class:list={['relative mt-10', isLarge ? 'max-w-[17rem]' : 'pr-24']}>
+              <div class:list={['relative mt-10', isLarge ? 'max-w-[17rem]' : !t.image && 'pr-24']}>
                 <h3 class:list={['font-semibold tracking-tight', isLarge ? 'text-4xl leading-[1.05]' : 'text-2xl']}>{t.title}</h3>
-                {t.short && <p class:list={['mt-2 text-[0.95rem]', isLarge ? 'text-white/75' : 'text-navy/65']}>{t.short}</p>}
+                {t.short && <p class:list={['mt-2 text-[0.95rem]', isBlue ? 'text-white/75' : 'text-navy/65']}>{t.short}</p>}
               </div>
             </a>
           </li>

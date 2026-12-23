@@ -1,23 +1,27 @@
 ---
+import SanityImage from './SanityImage.astro';
 import Button from './Button.astro';
 import LocationButton from './LocationButton.astro';
-import { getConfiguration, getMembersByCategory, getSettings } from '../lib/content';
+import { getConfiguration, getMembersByCategory, getSettings, getSpecialties } from '../lib/content';
+import { spelledCount } from '../lib/numbers';
 
-const [settings, { officePhoto }, dentists] = await Promise.all([
+const [settings, { officePhoto }, dentists, specialties] = await Promise.all([
   getSettings(),
   getConfiguration(),
   getMembersByCategory('dentist'),
+  getSpecialties(),
 ]);
 
-const dentistCount = dentists.length;
-const dentistLabel = dentistCount > 1 ? 'praticiens' : 'praticien';
-// Spelled out in the sentence up to ten, digits beyond
-const numberWords = ['', 'Un', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit', 'Neuf', 'Dix'];
 const intro = [
-  dentistCount > 0 && `${numberWords[dentistCount] ?? dentistCount} ${dentistLabel}`,
-  `${dentistCount > 0 ? 'six' : 'Six'} spécialités et des technologies de pointe`,
-].filter(Boolean).join(', ');
-const words = ['Cabinet', 'Dentaire', 'du', 'Redon'];
+  dentists.length > 0 && spelledCount(dentists.length, 'praticien'),
+  specialties.length > 0 && `${spelledCount(specialties.length, 'spécialité', { feminine: true })} et des technologies de pointe`,
+  specialties.length === 0 && 'des technologies de pointe',
+]
+  .filter(Boolean)
+  .join(', ')
+  .replace(/^./, (c) => c.toUpperCase());
+// Home title shows the postcode instead of the brand name (the header keeps the full name)
+const words = ['Cabinet', 'Dentaire', settings.address.zip];
 const trust = [
   'Implants fabriqués en France',
   'Prothèses de laboratoires locaux',
@@ -33,22 +37,21 @@ const trust = [
 
   <div class="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.05fr_0.95fr]">
     <div>
-      {settings.banner && (
-        <p data-reveal class="mb-5 rounded-2xl bg-copper/10 px-4 py-3 text-sm font-medium text-copper ring-1 ring-copper/25">
-          {settings.banner}
-        </p>
-      )}
       <p data-reveal class="glass inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-sm font-medium text-royal">
-        <span class="size-2 animate-pulse-ring rounded-full bg-copper"></span>
+        <span class="size-2 animate-pulse-ring rounded-full bg-current text-copper"></span>
         Cabinet dentaire · Marseille
       </p>
 
       <h1 class="mt-7 text-[clamp(2.9rem,7.4vw,6.1rem)] font-semibold leading-[0.98] tracking-[-0.04em]">
         {/* Right padding: the tight tracking would otherwise clip the last letter */}
-        {words.map((w) => (
-          <span class="mr-[0.14em] inline-block overflow-hidden pb-[0.12em] align-bottom">
-            <span class:list={['word-in inline-block pr-[0.06em]', w === 'Redon' && 'text-gradient']}>{w}</span>
-          </span>
+        {/* The gap between words is a margin: a hidden space keeps the title readable as words (screen readers, search engines) */}
+        {words.map((w, i) => (
+          <>
+            {i > 0 && <span class="sr-only"> </span>}
+            <span class="mr-[0.14em] inline-block overflow-hidden pb-[0.12em] align-bottom">
+              <span class:list={['word-in inline-block pr-[0.06em]', w === settings.address.zip && 'text-gradient']}>{w}</span>
+            </span>
+          </>
         ))}
       </h1>
 
@@ -85,14 +88,14 @@ const trust = [
       <div class="glass absolute inset-[12%] rotate-6 rounded-[3rem] opacity-70"></div>
 
       {officePhoto ? (
-        <img
+        <SanityImage
           src={officePhoto.src}
           alt={officePhoto.alt}
-          width="1200"
-          height="1200"
+          width={1200}
+          height={1200}
+          sizes="(min-width: 640px) 26rem, 76vw"
           loading="eager"
           fetchpriority="high"
-          decoding="async"
           class="absolute inset-[12%] size-[76%] rounded-[3rem] object-cover shadow-[0_40px_50px_-20px_rgba(10,35,88,0.35)]"
         />
       ) : (
@@ -107,11 +110,11 @@ const trust = [
           <p class="text-lg font-semibold tracking-tight">dès 9h30</p>
         </div>
       </div>
-      {dentistCount > 0 && (
+      {dentists.length > 0 && (
         <div data-depth="30" class="absolute right-0 top-[10%]">
           <div class="glass rounded-2xl px-4 py-3 text-center">
-            <p class="text-3xl font-semibold leading-none tracking-tight text-gradient">{dentistCount}</p>
-            <p class="mt-1 text-xs text-navy/65">{dentistLabel}</p>
+            <p class="text-3xl font-semibold leading-none tracking-tight text-gradient">{dentists.length}</p>
+            <p class="mt-1 text-xs text-navy/65">{dentists.length > 1 ? "praticiens" : "praticien"}</p>
           </div>
         </div>
       )}

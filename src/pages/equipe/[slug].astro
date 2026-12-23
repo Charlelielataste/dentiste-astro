@@ -5,6 +5,7 @@ import MemberPortrait from '../../components/MemberPortrait.astro';
 import MemberCard from '../../components/MemberCard.astro';
 import { getMembers, getSettings, fullName } from '../../lib/content';
 import type { Member } from '../../data/content';
+import { richTextToHtml, richTextToPlain } from '../../lib/richText';
 
 export async function getStaticPaths() {
   const members = await getMembers();
@@ -21,13 +22,10 @@ const [settings, members] = await Promise.all([getSettings(), getMembers()]);
 
 const name = fullName(member);
 const categoryLabel = member.category === 'dentist' ? 'Praticiens' : "Chargés d'accueil";
-const paragraphs = member.description
-  .split(/\n\s*\n/)
-  .map((p) => p.trim())
-  .filter(Boolean);
+const descriptionHtml = richTextToHtml(member.description);
 const colleagues = members.filter((m) => m.category === member.category && m.slug !== member.slug).slice(0, 5);
 const description =
-  paragraphs[0]?.slice(0, 155) ||
+  richTextToPlain(member.description).slice(0, 155) ||
   `${name}${member.specialties.length ? `, ${member.specialties.join(', ')}` : ''} au Cabinet Dentaire du Redon à Marseille.`;
 ---
 
@@ -55,9 +53,11 @@ const description =
             ))}
           </ul>
         )}
-        <div class="mt-8 max-w-xl space-y-4 text-lg leading-relaxed text-navy/70">
-          {paragraphs.length > 0 ? paragraphs.map((p) => <p>{p}</p>) : <p class="italic text-navy/50">Présentation à venir.</p>}
-        </div>
+        {descriptionHtml ? (
+          <div class="rich-text mt-8 max-w-xl text-navy/70" set:html={descriptionHtml} />
+        ) : (
+          <p class="mt-8 max-w-xl text-lg italic text-navy/50">Présentation à venir.</p>
+        )}
         <div class="mt-8 flex flex-wrap gap-3">
           <Button href={settings.locationUrl}>Prendre RDV</Button>
         </div>
@@ -68,6 +68,7 @@ const description =
           member={member}
           index={member.category === 'dentist' ? index : index + 1}
           loading="eager"
+          sizes="(min-width: 640px) 28rem, calc(100vw - 2.5rem)"
           class="rounded-[3rem] shadow-[0_40px_80px_-30px_rgba(10,35,88,0.55)]"
         />
       </div>

@@ -28,10 +28,12 @@
   }
   @keyframes pulse-ring {
     0% {
-      box-shadow: 0 0 0 0 rgb(168 111 87 / 0.5);
+      /* Plain currentColor -> transparent: browsers can interpolate it (two color-mix() values snap instead) */
+      box-shadow: 0 0 0 0 currentColor;
     }
     100% {
-      box-shadow: 0 0 0 12px rgb(168 111 87 / 0);
+      /* Ring reach, overridable per dot with --pulse-reach */
+      box-shadow: 0 0 0 var(--pulse-reach, 12px) transparent;
     }
   }
 }
@@ -100,7 +102,7 @@
   color: transparent;
 }
 
-/* Rich text coming from the editor (advice articles) */
+/* Rich text coming from the editor (advice articles, Sanity long descriptions) */
 @utility rich-text {
   @apply text-lg leading-relaxed text-navy/75;
 
@@ -148,9 +150,159 @@
   visibility: hidden;
 }
 
+/*
+ * Glass plate lifted on hover (specialty cards).
+ * The easing curve starts below 0: the card first dips down-left and back,
+ * then rises up-right towards the viewer, with a slight overshoot.
+ * A light reflection sweeps across the glass from bottom-left to top-right during the move, and back on leave.
+ * .glass-shine plays the reflection alone, without the lift (glass team cards).
+ */
+.glass-lift {
+  transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0) rotateY(0);
+  transition:
+    transform 0.9s cubic-bezier(0.5, -0.45, 0.25, 1.3),
+    box-shadow 0.9s cubic-bezier(0.5, -0.45, 0.25, 1.3),
+    background-color 0.5s ease;
+  will-change: transform;
+}
+:is(.glass-lift, .glass-shine)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  /*
+   * The band is drawn in an image three times the card's size and slid inside it with background-position:
+   * the card is always covered by the image, so the band crosses it whole, from corner to corner,
+   * whatever the card's shape (moving a card-sized layer cut the band at its edges on tall cards).
+   * --shine-width: half-width of the band, in % of the image diagonal.
+   */
+  background: linear-gradient(
+      45deg,
+      transparent calc(50% - var(--shine-width)),
+      rgb(255 255 255 / 0.08) calc(50% - var(--shine-width) * 0.4),
+      rgb(255 255 255 / 0.32) 50%,
+      rgb(255 255 255 / 0.08) calc(50% + var(--shine-width) * 0.4),
+      transparent calc(50% + var(--shine-width))
+    )
+    no-repeat;
+  background-size: 300% 300%;
+  /* Parked outside the card, bottom-left; sweeps back there when the hover ends. */
+  background-position: 100% 0%;
+  transition: background-position 0.9s cubic-bezier(0.45, 0, 0.2, 1);
+}
+.glass-lift {
+  --shine-width: 7%;
+}
+/* Team cards are tall and narrow: a thinner band. */
+.glass-shine {
+  --shine-width: 4%;
+}
+/*
+ * Team cards: no sweep back on leave. The band fades out (in case the mouse leaves mid-sweep),
+ * then jumps back to its start, out of sight.
+ */
+.glass-shine::after {
+  opacity: 0;
+  transition:
+    opacity 0.3s ease,
+    background-position 0s linear 0.3s;
+}
+/* Real hover only (mouse): on touch screens :hover sticks after a tap, the tap plays .is-lifting instead. */
+@media (hover: hover) {
+  .glass-lift:hover {
+    transform: perspective(1000px) translate3d(3px, -10px, 12px) rotateX(3deg) rotateY(-3deg);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      -18px 40px 70px -30px rgb(3 12 40 / 0.75);
+  }
+  :is(.glass-lift, .glass-shine):hover::after {
+    background-position: 0% 100%;
+    transition: background-position 1s cubic-bezier(0.45, 0, 0.2, 1) 0.2s;
+  }
+  .glass-shine:hover::after {
+    opacity: 1;
+    transition:
+      opacity 0s,
+      background-position 1s cubic-bezier(0.45, 0, 0.2, 1) 0.2s;
+  }
+}
+.glass-lift.is-lifting,
+.glass-lift:focus-visible {
+  transform: perspective(1000px) translate3d(3px, -10px, 12px) rotateX(3deg) rotateY(-3deg);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    -18px 40px 70px -30px rgb(3 12 40 / 0.75);
+}
+.glass-shine:focus-visible::after {
+  opacity: 1;
+  background-position: 0% 100%;
+  transition: opacity 0s, background-position 1s cubic-bezier(0.45, 0, 0.2, 1) 0.2s;
+}
+.glass-lift.is-lifting::after,
+.glass-lift:focus-visible::after {
+  background-position: 0% 100%;
+  /* Shorter than on hover: the whole sweep must play before the page changes (see Specialties.astro). */
+  transition: background-position 0.7s cubic-bezier(0.45, 0, 0.2, 1) 0.1s;
+}
+
+/* Notice pop-up (NoticePopup.astro) */
+html:has(.notice-dialog[open]:modal) {
+  overflow: hidden;
+}
+/* Mobile: card docked at the bottom, the page stays usable */
+.notice-dialog.is-sheet {
+  position: fixed;
+  inset: auto 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+  z-index: 60;
+  width: auto;
+  max-height: 70dvh;
+  margin: 0;
+}
+.notice-dialog.is-sheet[open] {
+  animation-name: notice-up;
+}
+@keyframes notice-up {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+.notice-dialog[open] {
+  animation: notice-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.notice-dialog[open]::backdrop {
+  animation: notice-fade 0.45s ease;
+}
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+@keyframes notice-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .glass-lift,
+  .glass-lift:hover,
+  .glass-lift.is-lifting,
+  .glass-lift:focus-visible {
+    transform: none;
+    transition: background-color 0.3s ease;
+  }
+  :is(.glass-lift, .glass-shine)::after {
+    display: none;
+  }
   .js:not(.restored) [data-reveal] {
     opacity: 1;
+  }
+  .notice-dialog[open],
+  .notice-dialog[open]::backdrop {
+    animation: none;
   }
   .js:not(.restored) .word-in {
     visibility: visible;

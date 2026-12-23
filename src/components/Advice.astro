@@ -7,8 +7,10 @@ import { getAdvice } from '../lib/content';
 const latestAdvice = (await getAdvice()).slice(0, 3);
 ---
 
+{/* Hidden until at least one article is published */}
+{latestAdvice.length > 0 && (
 <section id="conseils" class="scroll-mt-24 px-3 py-6 sm:px-6">
-  <div class="relative mx-auto max-w-[88rem] rounded-[2.5rem] bg-[linear-gradient(160deg,#0a2358_0%,#1d4a93_55%,#2f78bd_100%)] px-5 py-20 sm:rounded-[3.5rem] sm:px-10 sm:py-28">
+  <div class="relative mx-auto max-w-[88rem] rounded-[2.5rem] bg-[linear-gradient(160deg,#0a2358_0%,#1d4a93_55%,#2f78bd_100%)] px-5 py-16 sm:rounded-[3.5rem] sm:px-10 sm:py-20">
     <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
       <div class="absolute -left-24 top-10 size-[28rem] rounded-full bg-sky/25 blur-3xl"></div>
       <div class="absolute -bottom-32 right-0 size-[32rem] rounded-full bg-mist/20 blur-3xl"></div>
@@ -48,3 +50,4 @@ const latestAdvice = (await getAdvice()).slice(0, 3);
   </div>
   </div>
 </section>
+)}

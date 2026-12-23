@@ -1,4 +1,9 @@
 ---
+/**
+ * Team member card. Two looks, chosen in the Studio configuration for the home page:
+ * white (default) or dark glass like the specialty cards, with a light reflection on hover.
+ * Both zoom the portrait on hover.
+ */
 import MemberPortrait from './MemberPortrait.astro';
 import { fullName } from '../lib/content';
 import type { Member } from '../data/content';
@@ -6,20 +11,36 @@ import type { Member } from '../data/content';
 interface Props {
   member: Member;
   index: number;
+  /** Dark glass card, for a dark background. */
+  glass?: boolean;
 }
 
-const { member, index } = Astro.props;
+const { member, index, glass = false } = Astro.props;
 ---
 
 <a
   href={`/equipe/${member.slug}`}
-  class="group flex h-full flex-col rounded-[2rem] bg-white/95 p-3 backdrop-blur-xl shadow-[0_24px_50px_-24px_rgba(3,12,40,0.6)] transition duration-500 hover:-translate-y-1.5 hover:shadow-[0_34px_60px_-26px_rgba(3,12,40,0.7)] max-xl:shadow-[0_10px_20px_-12px_rgba(3,12,40,0.5)] max-xl:hover:shadow-[0_12px_22px_-12px_rgba(3,12,40,0.6)]"
+  class:list={[
+    'group flex h-full flex-col rounded-[2rem] p-3',
+    glass
+      ? 'glass-dark glass-shine relative overflow-hidden transition-colors duration-500 hover:bg-white/15'
+      : 'bg-white/95 backdrop-blur-xl shadow-[0_24px_50px_-24px_rgba(3,12,40,0.6)] transition duration-500 hover:-translate-y-1.5 hover:shadow-[0_34px_60px_-26px_rgba(3,12,40,0.7)] max-xl:shadow-[0_10px_20px_-12px_rgba(3,12,40,0.5)] max-xl:hover:shadow-[0_12px_22px_-12px_rgba(3,12,40,0.6)]',
+  ]}
 >
-  <MemberPortrait member={member} index={index} class="rounded-[1.5rem]" />
+  {glass ? (
+    <div class="relative">
+      <div aria-hidden="true" class="absolute inset-x-6 top-6 h-2/3 rounded-full bg-sky/30 blur-2xl"></div>
+      <MemberPortrait member={member} index={index} class="rounded-[1.5rem]" />
+    </div>
+  ) : (
+    <MemberPortrait member={member} index={index} class="rounded-[1.5rem]" />
+  )}
   <div class="flex flex-1 flex-col px-3 pb-3 pt-4">
-    <h4 class="text-lg font-semibold tracking-tight text-navy">{fullName(member)}</h4>
-    {member.specialties.length > 0 && <p class="mt-0.5 text-sm text-navy/65">{member.specialties.join(' · ')}</p>}
-    <span class="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-royal">
+    <h4 class:list={['text-lg font-semibold tracking-tight', glass ? 'text-white' : 'text-navy']}>{fullName(member)}</h4>
+    {member.specialties.length > 0 && (
+      <p class:list={['mt-0.5 text-sm', glass ? 'text-white/70' : 'text-navy/65']}>{member.specialties.join(' · ')}</p>
+    )}
+    <span class:list={['mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold', glass ? 'text-mist' : 'text-royal']}>
       Voir le profil
       <svg class="size-4 transition-transform group-hover:translate-x-1" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <path d="M3 8h10m0 0L9 4m4 4L9 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>

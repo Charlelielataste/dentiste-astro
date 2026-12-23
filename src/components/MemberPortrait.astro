@@ -1,4 +1,5 @@
 ---
+import SanityImage from './SanityImage.astro';
 /** 4:5 member portrait: the Sanity photo if there is one, otherwise a gradient with the initials. */
 import Glass from './Glass.astro';
 import type { Member } from '../data/content';
@@ -9,9 +10,11 @@ interface Props {
   index?: number;
   class?: string;
   loading?: 'lazy' | 'eager';
+  /** Displayed width (CSS `sizes`): team cards by default. */
+  sizes?: string;
 }
 
-const { member, index = 0, class: className, loading = 'lazy' } = Astro.props;
+const { member, index = 0, class: className, loading = 'lazy', sizes = '15rem' } = Astro.props;
 
 const tints = ['from-sky/70 to-royal', 'from-mist to-ocean', 'from-royal/80 to-navy', 'from-sky/60 to-ocean'];
 const initials = [member.firstName, member.lastName]
@@ -22,13 +25,13 @@ const initials = [member.firstName, member.lastName]
 
 <div class:list={['relative aspect-[4/5] overflow-hidden', !member.photo && ['bg-gradient-to-br', tints[index % tints.length]], className]}>
   {member.photo ? (
-    <img
+    <SanityImage
       src={member.photo.src}
       alt={member.photo.alt}
-      width="800"
-      height="1000"
+      width={800}
+      height={1000}
+      sizes={sizes}
       loading={loading}
-      decoding="async"
       class="size-full object-cover transition duration-700 group-hover:scale-105"
     />
   ) : (

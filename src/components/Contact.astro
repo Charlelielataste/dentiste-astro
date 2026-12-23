@@ -2,10 +2,12 @@
 import SectionHead from './SectionHead.astro';
 import Button from './Button.astro';
 import OfficeMap from './OfficeMap.astro';
-import { getSettings } from '../lib/content';
+import { getClosure, getSettings } from '../lib/content';
 import { formatTime } from '../lib/opening';
 
 const settings = await getSettings();
+// Read by the script below: the status is computed in the browser, at the time of the visit.
+const closure = await getClosure();
 
 const transportColors: Record<string, string> = {
   metro: 'from-royal to-navy',
@@ -30,7 +32,7 @@ const accessIcons: Record<string, string> = {
 };
 ---
 
-<section id="contact" class="scroll-mt-24 py-24 sm:py-32">
+<section id="contact" class="scroll-mt-24 py-20 sm:py-24">
   <div class="mx-auto max-w-7xl px-5 sm:px-8">
     <SectionHead eyebrow="Contact" title="Venez nous rencontrer." />
 
@@ -54,8 +56,8 @@ const accessIcons: Record<string, string> = {
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-sm font-semibold uppercase tracking-[0.14em] text-royal">Horaires</h3>
               {/* Filled in by the script below: the status depends on the visit time */}
-              <span data-opening-badge hidden class="group/badge inline-flex items-center gap-1.5 rounded-full bg-navy/5 px-2.5 text-xs font-semibold leading-5 text-navy/70 data-open:bg-emerald-100 data-open:text-emerald-800">
-                <span class="size-1.5 rounded-full bg-navy/40 group-data-open/badge:bg-emerald-600"></span>
+              <span data-opening-badge data-closure={JSON.stringify(closure && { startsOn: closure.startsOn, endsOn: closure.endsOn })} hidden class="group/badge inline-flex items-center gap-1.5 rounded-full bg-navy/5 px-2.5 py-1 text-xs font-semibold leading-5 text-navy/70 data-open:bg-emerald-100 data-open:text-emerald-800">
+                <span class="size-1.5 animate-pulse-ring rounded-full [--pulse-reach:5px] bg-current text-navy/40 group-data-open/badge:text-emerald-600"></span>
                 <span data-opening-label></span>
               </span>
             </div>
@@ -139,7 +141,7 @@ const accessIcons: Record<string, string> = {
 
   function updateStatus() {
     if (!badge || !label || !detail) return;
-    const status = getOpeningStatus(settings.hours);
+    const status = getOpeningStatus(settings.hours, JSON.parse(badge.dataset.closure || 'null'));
     badge.toggleAttribute('data-open', status.isOpen);
     label.textContent = status.isOpen ? 'Ouvert' : 'Fermé';
     detail.textContent = status.detail;

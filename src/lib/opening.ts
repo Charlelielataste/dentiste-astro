@@ -8,6 +8,9 @@ export interface OpeningHours {
   closes: string;
 }
 
+import { isClosedOn } from './notices';
+import type { Closure } from '../data/content';
+
 const DAY_NAMES = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 const DAY_MS = 86_400_000;
 
@@ -39,8 +42,11 @@ function isPublicHoliday(day: number) {
   return [1, 39, 50].includes((day - easter(date.getUTCFullYear())) / DAY_MS);
 }
 
-/** Opening status in Paris time, whatever the visitor's time zone. */
-export function getOpeningStatus(hours: OpeningHours[], now = new Date()) {
+/**
+ * Opening status in Paris time, whatever the visitor's time zone.
+ * Public holidays and the exceptional closure entered in the Studio count as closed days.
+ */
+export function getOpeningStatus(hours: OpeningHours[], closure: Pick<Closure, 'startsOn' | 'endsOn'> | null = null, now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/Paris',
     year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23',
@@ -49,16 +55,23 @@ export function getOpeningStatus(hours: OpeningHours[], now = new Date()) {
   const today = Date.UTC(get('year'), get('month') - 1, get('day'));
   const minutes = get('hour') * 60 + get('minute');
 
-  for (let offset = 0; offset < 15; offset++) {
+  // Two months ahead: long enough for a summer closure.
+  for (let offset = 0; offset < 62; offset++) {
     const day = today + offset * DAY_MS;
     const weekday = new Date(day).getUTCDay();
-    const slot = !isPublicHoliday(day) && hours.find((h) => h.weekdays.includes(weekday));
+    const closed = isPublicHoliday(day) || isClosedOn(new Date(day).toISOString().slice(0, 10), closure);
+    const slot = !closed && hours.find((h) => h.weekdays.includes(weekday));
     if (!slot) continue;
     if (offset === 0) {
       if (minutes >= toMinutes(slot.closes)) continue;
       if (minutes >= toMinutes(slot.opens)) return { isOpen: true, detail: `Jusqu'à ${formatTime(slot.closes)}` };
     }
-    const when = offset === 0 ? "aujourd'hui" : offset === 1 ? 'demain' : DAY_NAMES[weekday];
+    const when =
+      offset === 0 ? "aujourd'hui"
+      : offset === 1 ? 'demain'
+      : offset < 7 ? DAY_NAMES[weekday]
+      // Beyond a week a weekday name alone is ambiguous.
+      : `le ${DAY_NAMES[weekday]} ${new Date(day).getUTCDate()} ${new Date(day).toLocaleDateString('fr-FR', { month: 'long', timeZone: 'UTC' })}`;
     return { isOpen: false, detail: `Ouvre ${when} à ${formatTime(slot.opens)}` };
   }
   return { isOpen: false, detail: '' };

@@ -1,0 +1,96 @@
+---
+import { getBanners } from '../lib/content';
+import { isLive, parisToday } from '../lib/notices';
+import NoticeIcon from './NoticeIcon.astro';
+
+// The banner written in the Studio, then the one generated for the exceptional closure: the first one running is shown.
+const banners = await getBanners();
+// Without JavaScript: the first banner running on the build day. The script below redoes the choice with today's date.
+const today = parisToday();
+const firstLive = banners.find((n) => isLive(n, today));
+
+---
+
+{
+  banners.map((n) => (
+    <aside
+      data-notice-banner
+      data-notice={n.id}
+      data-starts={n.startsOn}
+      data-ends={n.endsOn}
+      aria-label="Annonce du cabinet"
+      hidden={n !== firstLive}
+      // Darker than the brand copper: white text keeps a contrast above 5.5:1.
+      class="relative isolate overflow-hidden bg-gradient-to-r from-[#8e5b47] to-[#7a4c39] text-white"
+    >
+      <div aria-hidden="true" class="absolute inset-0 -z-10 bg-[radial-gradient(60%_140%_at_15%_0%,rgb(255_255_255/0.16),transparent_70%)]" />
+      <div class="mx-auto flex max-w-7xl items-start gap-3 px-4 py-2.5 sm:items-center sm:justify-center sm:px-8">
+        <span class="mt-px grid size-7 shrink-0 place-items-center rounded-full bg-white/15 ring-1 ring-white/20 sm:mt-0">
+          <NoticeIcon icon={n.icon} class="size-4" />
+        </span>
+        <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5">
+          <p class="text-sm leading-snug">
+            <strong class="font-semibold">{n.title}</strong>
+            <span class="mx-1.5 text-white/50" aria-hidden="true">·</span>
+            <span class="text-white/85">{n.message.replace(/\s*\n+\s*/g, ' ')}</span>
+          </p>
+          {n.link && (
+            <a
+              href={n.link.href}
+              target={n.link.external ? '_blank' : undefined}
+              rel={n.link.external ? 'noopener' : undefined}
+              class="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold ring-1 ring-white/20 transition hover:bg-white/25"
+            >
+              {n.link.label}
+              <svg class="size-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8h10m0 0L9 4m4 4L9 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          )}
+        </div>
+      </div>
+    </aside>
+  ))
+}
+
+{
+  banners.length > 0 && (
+    <script is:inline>
+      // Runs before the first paint: keeps only the first banner live today, then moves the fixed header below it.
+      // No close button on purpose: the practice removes the banner from the Studio once it is out of date. Same rules as src/lib/notices.ts (an inline script cannot import it).
+      (() => {
+        const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+        const get = (type) => parts.find((p) => p.type === type)?.value ?? '';
+        const today = `${get('year')}-${get('month')}-${get('day')}`;
+        let shown = null;
+        document.querySelectorAll('[data-notice-banner]').forEach((el) => {
+          const { starts, ends } = el.dataset;
+          const live = !shown && (!starts || starts <= today) && (!ends || today <= ends);
+          el.hidden = !live;
+          if (live) shown = el;
+        });
+        if (shown) document.documentElement.style.setProperty('--notice-offset', `${shown.offsetHeight}px`);
+      })();
+    </script>
+  )
+}
+
+<script>
+  const banner = document.querySelector<HTMLElement>('[data-notice-banner]:not([hidden])');
+  const root = document.documentElement;
+
+  if (banner) {
+    // The banner scrolls with the page: the fixed header follows its bottom edge, then sticks to the top.
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      root.style.setProperty('--notice-offset', `${Math.max(0, banner.getBoundingClientRect().bottom)}px`);
+    };
+    const schedule = () => {
+      frame ||= requestAnimationFrame(update);
+    };
+    update();
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+  }
+</script>

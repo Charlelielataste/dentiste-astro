@@ -3,6 +3,7 @@
  * This data will be replaced by Sanity: see src/lib/content.ts (the only file to change).
  * Texts marked "provisoire" must be approved / rewritten by the practice.
  */
+import type { RichText } from '../lib/richText';
 
 export type GlassKind = 'tooth' | 'incisor' | 'implant' | 'gum' | 'sparkle' | 'aligner' | 'kid';
 
@@ -11,11 +12,21 @@ export interface Entry {
   title: string;
   kind: GlassKind;
   short: string;
-  intro: string;
-  points: string[];
+  /** Long description: rich text from Sanity, or plain text (paragraphs separated by a blank line). */
+  intro: RichText;
   faq?: { q: string; a: string }[];
-  /** Icon uploaded to Sanity (replaces the `kind` visual). Empty alt = decorative. */
+  /** Landscape photo uploaded to Sanity (replaces the `kind` visual). */
+  image?: { src: string; alt: string } | null;
+  /** Technologies: blue card on the home page (white by default). */
+  highlighted?: boolean;
+  /** Technologies: external page behind the "En savoir plus" button, opened in a new tab. */
+  learnMoreUrl?: string | null;
+  /** Specialties: icon uploaded to Sanity (replaces the `kind` visual). */
   icon?: { src: string; alt: string } | null;
+  /** Specialties: treatments offered, listed on the home page and on the specialty page. */
+  treatments?: Treatment[];
+  /** Specialties: before / after photos, shown side by side above the long description. */
+  beforeAfter?: { before: { src: string; alt: string } | null; after: { src: string; alt: string } | null } | null;
 }
 
 export const settings = {
@@ -41,12 +52,39 @@ export const settings = {
     { type: 'wheelchair', label: 'Accès handicapé' },
     { type: 'parking', label: 'Parking gratuit' },
   ],
-  /** Editable information banner (e.g. exceptional closure). null = hidden. */
-  banner: null as string | null,
   onCallUrl: 'https://ordre-chirurgiens-dentistes-13.com/gardes-dentistes/',
   mapsUrl:
     'https://www.google.com/maps/search/?api=1&query=48+boulevard+Baille+13005+Marseille',
 };
+
+import type { NoticeIconName } from '../../studio/shared/notices';
+
+/**
+ * Message from the practice to its visitors: the banner above the header (every page, copper)
+ * or the pop-up (home page, blue). One of each at most.
+ */
+export interface Notice {
+  icon: NoticeIconName;
+  title: string;
+  /** Plain text, paragraphs separated by a blank line. */
+  message: string;
+  /** Optional button. Without it the pop-up only offers "J’ai compris". `external`: opens in a new tab. */
+  link?: { label: string; href: string; external?: boolean } | null;
+  /** First and last day shown (YYYY-MM-DD, Paris time, both included). Empty = no limit. */
+  startsOn?: string | null;
+  endsOn?: string | null;
+}
+
+/** Day or period when the practice is closed, on top of the public holidays (YYYY-MM-DD, both included). */
+export interface Closure {
+  startsOn: string;
+  /** Empty = one day. */
+  endsOn?: string | null;
+  /** Title of the automatic banner; "Fermeture exceptionnelle" when empty. */
+  reason?: string | null;
+  /** Announced by an automatic banner a few days before. */
+  announce: boolean;
+}
 
 /** Details for the legal pages. null = still missing, shown as a visible reminder on the page. */
 export const legal = {
@@ -64,18 +102,9 @@ export const legal = {
   rppsNumbers: {} as Record<string, string>,
   host: null as string | null,
   logRetention: null as string | null,
-  imageTransfer: null as string | null,
   privacyContact: null as string | null,
   updatedOn: null as string | null,
 };
-
-/** Key figures, derived from the current headcount (7 practitioners + 8 assistants/front desk). To be confirmed. */
-export const stats = [
-  { value: 7, label: 'praticiens' },
-  { value: 6, label: 'spécialités' },
-  { value: 15, label: 'personnes à votre service' },
-  { value: 6, label: "jours d'ouverture par semaine" },
-];
 
 export type Category = 'dentist' | 'frontDesk';
 
@@ -87,8 +116,8 @@ export interface Member {
   /** URL of an already resized image (Sanity); null = no photo yet. */
   photo: { src: string; alt: string } | null;
   specialties: string[];
-  /** Paragraphs separated by a blank line. */
-  description: string;
+  /** Rich text from Sanity, or plain text (paragraphs separated by a blank line). */
+  description: RichText;
 }
 
 /** Fallback data, used until Sanity is configured (see src/lib/content.ts). */
@@ -126,7 +155,7 @@ export const members: Member[] = [
   createMember('frontDesk', 'Lucie', '', ['Assistante dentaire en formation']),
 ];
 
-export const treatments: Entry[] = [
+export const specialties: Entry[] = [
   {
     slug: 'omnipratique',
     title: 'Omnipratique',
@@ -134,7 +163,6 @@ export const treatments: Entry[] = [
     short: 'Soins courants, prévention et suivi global de votre santé bucco-dentaire.',
     intro:
       "L'omnipratique couvre l'ensemble des soins du quotidien. C'est le point de départ de votre suivi : bilan, prévention, soins, et orientation vers un spécialiste si nécessaire.",
-    points: ['Bilan et contrôles réguliers', 'Soins conservateurs et détartrage', 'Suivi personnalisé de votre dentition'],
     faq: [
       {
         q: 'À quelle fréquence consulter ?',
@@ -149,7 +177,6 @@ export const treatments: Entry[] = [
     short: 'Remplacer une ou plusieurs dents avec un bilan complet et une planification précise.',
     intro:
       "L'implantologie permet de remplacer des dents absentes grâce à des racines artificielles posées dans l'os. Chaque projet démarre par un bilan complet et une planification sur mesure. Les implants sont fabriqués en France et leur traçabilité est fournie au patient.",
-    points: ['Bilan et imagerie 3D', 'Planification personnalisée', 'Traçabilité des implants fournie au patient'],
     faq: [
       {
         q: 'La pose est-elle douloureuse ?',
@@ -168,7 +195,6 @@ export const treatments: Entry[] = [
     short: 'Gencives et tissus de soutien : saignements, déchaussement, suivi régulier.',
     intro:
       "La parodontologie s'intéresse aux gencives et à l'os qui soutiennent vos dents. Une consultation est recommandée en cas de saignements, de douleurs ou de déchaussement.",
-    points: ['Diagnostic des maladies parodontales', 'Soins et suivi adaptés', "Conseils d'hygiène personnalisés"],
     faq: [
       {
         q: 'Mes gencives saignent, est-ce grave ?',
@@ -183,7 +209,6 @@ export const treatments: Entry[] = [
     short: 'Harmoniser l\'apparence de votre sourire, avec discrétion.',
     intro:
       "L'esthétique dentaire vise un sourire naturel et harmonieux : facettes, blanchiment, restaurations discrètes. Chaque projet est défini avec vous, après examen.",
-    points: ['Facettes et restaurations discrètes', 'Blanchiment dentaire', 'Projet défini avec vous'],
     faq: [
       {
         q: 'Les résultats sont-ils garantis ?',
@@ -198,7 +223,6 @@ export const treatments: Entry[] = [
     short: 'Aligner les dents, pour les enfants comme pour les adultes.',
     intro:
       "L'orthodontie consiste à déplacer les dents pour retrouver un alignement harmonieux et améliorer les fonctions orales. Le traitement varie selon l'âge du patient.",
-    points: ['Bilan orthodontique', "Traitements adaptés à l'âge", 'Suivi régulier'],
     faq: [
       {
         q: "Y a-t-il un âge pour commencer ?",
@@ -213,7 +237,6 @@ export const treatments: Entry[] = [
     short: 'Des soins adaptés aux enfants, dans un cadre rassurant.',
     intro:
       "La pédodontie accompagne les plus jeunes avec une approche douce et pédagogique, pour que les soins se passent dans de bonnes conditions et que la visite chez le dentiste reste un bon souvenir.",
-    points: ['Approche douce et pédagogique', 'Prévention dès le plus jeune âge', 'Cadre rassurant'],
     faq: [
       {
         q: 'À quel âge la première visite ?',
@@ -230,7 +253,6 @@ export const technologies: Entry[] = [
     kind: 'tooth',
     short: 'Une imagerie précise pour poser un diagnostic et planifier les soins.',
     intro: "La radio panoramique 3D offre une vision détaillée de la mâchoire et des dents. Elle aide au diagnostic et à la planification, notamment en implantologie.",
-    points: ['Vue d\'ensemble en un seul examen', 'Planification précise des soins', 'Aide au diagnostic'],
   },
   {
     slug: 'scanner-3d',
@@ -238,7 +260,6 @@ export const technologies: Entry[] = [
     kind: 'implant',
     short: 'Un espace dédié aux actes chirurgicaux.',
     intro: "Le cabinet dispose d'un bloc opératoire pour réaliser les actes chirurgicaux dans de bonnes conditions d'hygiène et de confort.",
-    points: ['Conditions chirurgicales adaptées', 'Hygiène rigoureuse', 'Confort du patient'],
   },
   {
     slug: 'empreinte-optique',
@@ -246,7 +267,6 @@ export const technologies: Entry[] = [
     kind: 'incisor',
     short: 'Une empreinte numérique, sans pâte.',
     intro: "L'empreinte optique remplace l'empreinte classique par une prise de mesure numérique, plus confortable pour le patient.",
-    points: ['Plus de confort', 'Précision numérique', 'Transmission rapide au laboratoire'],
   },
   {
     slug: 'meopa',
@@ -254,7 +274,6 @@ export const technologies: Entry[] = [
     kind: 'kid',
     short: 'Pour aider à se détendre pendant certains soins.',
     intro: "Le MEOPA est un mélange gazeux qui aide les patients à se détendre pendant certains soins. Votre praticien vous indique s'il est adapté.",
-    points: ['Aide à la détente', 'Utilisation encadrée', 'Adapté selon les situations'],
   },
   {
     slug: 'sterilisation',
@@ -262,7 +281,6 @@ export const technologies: Entry[] = [
     kind: 'sparkle',
     short: 'Un protocole rigoureux pour chaque instrument.',
     intro: "La stérilisation des instruments suit un protocole rigoureux pour garantir la sécurité de chaque patient.",
-    points: ['Protocole rigoureux', 'Matériel dédié', 'Sécurité des patients'],
   },
 ];
 
@@ -422,9 +440,69 @@ export const advice: AdviceArticle[] = [
   },
 ];
 
-export const values = [
-  { title: 'Écoute', text: 'Votre histoire, vos attentes et vos questions passent en premier.' },
-  { title: 'Compétence', text: 'Une équipe de praticiens formés, aux spécialités complémentaires.' },
-  { title: 'Confiance', text: 'Des explications claires, des devis transparents, une traçabilité fournie.' },
-  { title: 'Accompagnement', text: 'Un suivi complet et personnalisé, de la première visite au long cours.' },
-];
+/** Treatment offered within a specialty (no page of its own). */
+export interface Treatment {
+  name: string;
+  /** One or two sentences, shown when the treatment is clicked on the home page and on the specialty page. */
+  description: string;
+}
+
+/** Treatments per specialty slug, as [name, description]. */
+const treatmentsBySpecialty: Record<string, [string, string][]> = {
+  omnipratique: [
+    ['Consultation et bilan bucco-dentaire', "Un examen complet de vos dents et gencives pour faire le point et prévoir les soins utiles."],
+    ['Détartrage et polissage', 'Le tartre est retiré en douceur puis les dents sont polies, pour des gencives saines.'],
+    ['Soin de carie (composite)', 'La carie est nettoyée puis la dent est reconstituée avec une résine de la couleur de vos dents.'],
+    ['Dévitalisation', "Le nerf infecté est retiré et les canaux sont obturés pour conserver la dent sans douleur."],
+    ['Inlay et onlay', 'Une pièce sur mesure, en céramique ou en composite, reconstitue une dent très abîmée.'],
+    ['Couronne céramique', 'Une coiffe en céramique recouvre et protège une dent fragilisée, avec un rendu naturel.'],
+    ['Bridge', "Un pont fixé sur les dents voisines remplace une dent manquante."],
+    ['Prothèse amovible', 'Un appareil que vous retirez vous-même remplace plusieurs dents manquantes.'],
+    ['Extraction simple', "Quand une dent ne peut plus être conservée, elle est retirée sous anesthésie locale."],
+    ['Radiographie panoramique', "Un cliché de toute la bouche, pris au cabinet, pour un diagnostic précis."],
+    ['Traitement de la sensibilité', 'Vernis et conseils adaptés pour calmer les dents sensibles au chaud ou au froid.'],
+    ['Gouttière de bruxisme', 'Une gouttière sur mesure portée la nuit protège vos dents du grincement.'],
+    ['Urgence dentaire', "Une douleur ou un choc ? Nous vous recevons au plus vite pour vous soulager."],
+  ],
+  implantologie: [
+    ['Implant unitaire', "Une racine en titane posée dans l'os, surmontée d'une couronne, remplace une dent."],
+    ['Bridge sur implants', 'Plusieurs dents remplacées par un bridge fixé sur deux implants ou plus.'],
+    ['Prothèse complète sur implants', "Une arcade complète, fixe ou clipsée, tenue par quelques implants."],
+    ['Greffe osseuse', "Quand l'os manque, il est reconstruit pour pouvoir poser un implant."],
+    ['Comblement de sinus', "L'os sous le sinus est épaissi pour placer un implant au maxillaire."],
+    ['Extraction des dents de sagesse', 'Les dents de sagesse gênantes sont retirées, sous anesthésie locale.'],
+  ],
+  parodontologie: [
+    ['Bilan parodontal', "Un examen détaillé des gencives et de l'os qui soutient vos dents."],
+    ['Surfaçage radiculaire', 'Un nettoyage en profondeur sous la gencive pour stopper la parodontite.'],
+    ['Greffe de gencive', 'Un petit greffon recouvre une racine découverte et protège la dent.'],
+    ['Traitement de la mauvaise haleine', "La cause est recherchée puis traitée, avec des conseils d'hygiène adaptés."],
+    ['Maintenance parodontale', 'Des séances régulières pour garder des gencives stables dans le temps.'],
+  ],
+  esthetique: [
+    ['Blanchiment au fauteuil', 'Un éclaircissement réalisé au cabinet, en une séance, sous contrôle.'],
+    ['Blanchiment à domicile', 'Des gouttières sur mesure et un gel doux, à porter chez vous quelques jours.'],
+    ['Facettes en céramique', 'De fines pellicules de céramique collées sur les dents pour corriger forme et teinte.'],
+    ['Facettes en composite', 'Une alternative plus rapide, modelée directement sur la dent en une séance.'],
+    ['Étude esthétique du sourire', 'Photos et simulation pour définir ensemble le sourire que vous souhaitez.'],
+  ],
+  orthodontie: [
+    ['Aligneurs transparents', 'Des gouttières quasi invisibles, changées régulièrement, alignent les dents.'],
+    ['Bagues céramique', 'Un appareil fixe aux attaches couleur dent, plus discret que le métal.'],
+    ['Orthodontie linguale', "Les attaches sont collées à l'intérieur des dents : l'appareil ne se voit pas."],
+    ["Orthodontie de l'adulte", "Il n'est jamais trop tard : un traitement adapté à votre âge et à votre rythme."],
+    ['Contention', "Un fil discret ou une gouttière garde les dents en place après le traitement."],
+  ],
+  'soins-dentaires-enfants': [
+    ['Première visite', "Un premier rendez-vous tout en douceur pour découvrir le cabinet sans appréhension."],
+    ['Soin des dents de lait', 'Les caries des dents de lait sont soignées pour préserver les dents définitives.'],
+    ['Scellement des sillons', 'Une résine protège les creux des molaires contre les caries.'],
+    ['Application de fluor', "Un vernis fluoré renforce l'émail et prévient les caries."],
+    ['Orthodontie précoce', 'Un appareil simple, dès le plus jeune âge, guide la croissance des mâchoires.'],
+    ['Sédation au MEOPA', "Un gaz relaxant aide les enfants anxieux à recevoir leurs soins sereinement."],
+  ],
+};
+
+for (const specialty of specialties) {
+  specialty.treatments = (treatmentsBySpecialty[specialty.slug] ?? []).map(([name, description]) => ({ name, description }));
+}

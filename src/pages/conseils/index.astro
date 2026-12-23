@@ -7,7 +7,8 @@ const [advice, categories] = await Promise.all([getAdvice(), getAdviceCategories
 const sections = categories
   .map((category) => ({ ...category, articles: advice.filter((a) => a.category === category.id) }))
   .filter((section) => section.articles.length > 0);
-const filters = [{ id: 'all', title: 'Tous les conseils' }, ...sections];
+// No filter bar when there is a single category or none
+const filters = sections.length > 1 ? [{ id: 'all', title: 'Tous les conseils' }, ...sections] : [];
 ---
 
 <Base
@@ -28,7 +29,8 @@ const filters = [{ id: 'all', title: 'Tous les conseils' }, ...sections];
       </h1>
       <p class="mt-8 max-w-xl text-lg leading-relaxed text-navy/70">Des fiches pratiques pour bien récupérer après vos soins et prendre soin de vos dents au quotidien.</p>
       {/* Filtering needs JS: without it, the buttons are hidden and every article is listed */}
-      <div id="advice-filters" role="group" aria-label="Filtrer les conseils" class="mt-8 hidden flex-wrap gap-3 [.js_&]:flex">
+      {sections.length === 0 && <p class="glass mt-10 inline-block rounded-2xl px-6 py-4 text-navy/70">Les premières fiches arrivent bientôt.</p>}
+      <div id="advice-filters" role="group" aria-label="Filtrer les conseils" class:list={['mt-8 hidden flex-wrap gap-3', filters.length > 0 && '[.js_&]:flex']}>
         {filters.map((filter) => (
           <button
             type="button"

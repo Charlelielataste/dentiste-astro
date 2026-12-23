@@ -22,7 +22,17 @@ export const portraitUrl = (image: unknown, width = 800) =>
         .width(width)
         .height(Math.round(width * 1.25))
         .fit('crop')
-        .auto('format')
+        .url()
+    : null;
+
+/** Landscape image cropped to 4:3 (respects the hotspot chosen in the Studio). */
+export const landscapeUrl = (image: unknown, width = 1600) =>
+  builder
+    ? builder
+        .image(image as Parameters<typeof builder.image>[0])
+        .width(width)
+        .height(Math.round(width * 0.75))
+        .fit('crop')
         .url()
     : null;
 
@@ -34,6 +44,5 @@ export const squareUrl = (image: unknown, width = 1200) =>
         .width(width)
         .height(width)
         .fit('crop')
-        .auto('format')
         .url()
     : null;

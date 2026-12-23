@@ -29,13 +29,6 @@ const [settings, legal] = await Promise.all([getSettings(), getLegal()]);
     Durée de conservation : <LegalValue value={legal.logRetention} label="durée des journaux chez l'hébergeur" />.
   </p>
 
-  <h3>Photos et illustrations</h3>
-  <p>
-    Certaines images sont chargées depuis les serveurs de Sanity, l'outil de gestion du contenu du site, qui reçoit alors votre adresse IP.
-    Base légale : l'intérêt légitime du cabinet à illustrer ses pages.
-    Transfert hors de l'Union européenne et garanties : <LegalValue value={legal.imageTransfer} label="à vérifier dans le contrat Sanity" />.
-  </p>
-
   <h3>Carte</h3>
   <p>
     Quand vous approchez de la section contact, le fond de carte est chargé depuis OpenFreeMap (Hyperknot Software, Hongrie), par

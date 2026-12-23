@@ -1,13 +1,17 @@
 ---
 import SectionHead from './SectionHead.astro';
 import MemberCard from './MemberCard.astro';
-import { getMembersByCategory } from '../lib/content';
+import { getConfiguration, getMembersByCategory } from '../lib/content';
 
-const [dentists, frontDesk] = await Promise.all([getMembersByCategory('dentist'), getMembersByCategory('frontDesk')]);
+const [dentists, frontDesk, { glassTeamCards }] = await Promise.all([
+  getMembersByCategory('dentist'),
+  getMembersByCategory('frontDesk'),
+  getConfiguration(),
+]);
 ---
 
 <section id="equipe" class="scroll-mt-24 px-3 py-6 sm:px-6">
-  <div class="relative mx-auto max-w-[88rem] overflow-hidden rounded-[2.5rem] bg-[linear-gradient(160deg,#0a2358_0%,#1d4a93_55%,#2f78bd_100%)] px-5 py-20 sm:rounded-[3.5rem] sm:px-10 sm:py-28">
+  <div class="relative mx-auto max-w-[88rem] overflow-hidden rounded-[2.5rem] bg-[linear-gradient(160deg,#0a2358_0%,#1d4a93_55%,#2f78bd_100%)] px-5 py-16 sm:rounded-[3.5rem] sm:px-10 sm:py-20">
     <div aria-hidden="true" class="pointer-events-none absolute -left-24 top-10 size-[28rem] rounded-full bg-sky/25 blur-3xl"></div>
     <div aria-hidden="true" class="pointer-events-none absolute -bottom-32 right-0 size-[32rem] rounded-full bg-mist/20 blur-3xl"></div>
 
@@ -33,7 +37,7 @@ const [dentists, frontDesk] = await Promise.all([getMembersByCategory('dentist')
       <ul data-slider-track class="team-track -mx-5 -mb-6 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 py-6 sm:-mx-10 sm:scroll-px-10 sm:px-10 xl:mx-0 xl:grid xl:grid-cols-5 xl:overflow-visible xl:px-0">
       {dentists.map((m, i) => (
         <li data-reveal data-delay={0.06 * (i % 5)} class="w-[calc((100%-5rem)/5)] min-w-[13.5rem] shrink-0 snap-start xl:w-auto xl:min-w-0">
-          <MemberCard member={m} index={i} />
+          <MemberCard member={m} index={i} glass={glassTeamCards} />
         </li>
       ))}
       </ul>
@@ -54,7 +58,7 @@ const [dentists, frontDesk] = await Promise.all([getMembersByCategory('dentist')
       <ul data-slider-track class="team-track -mx-5 -mb-6 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 py-6 sm:-mx-10 sm:scroll-px-10 sm:px-10 xl:mx-0 xl:grid xl:grid-cols-5 xl:overflow-visible xl:px-0">
       {frontDesk.map((m, i) => (
         <li data-reveal data-delay={0.06 * (i % 5)} class="w-[calc((100%-5rem)/5)] min-w-[13.5rem] shrink-0 snap-start xl:w-auto xl:min-w-0">
-          <MemberCard member={m} index={i + 1} />
+          <MemberCard member={m} index={i} glass={glassTeamCards} />
         </li>
       ))}
       </ul>

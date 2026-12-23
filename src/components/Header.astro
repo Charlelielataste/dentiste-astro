@@ -1,10 +1,11 @@
 ---
 import { getSettings, getEntries } from '../lib/content';
-const [settings, treatments] = await Promise.all([getSettings(), getEntries('traitements')]);
+const [settings, specialties] = await Promise.all([getSettings(), getEntries('specialites')]);
 
 const links = [
   ['Équipe', '/#equipe'],
   ['Technologies', '/#technologies'],
+  ['Spécialités', '/#specialites'],
   ['Traitements', '/#traitements'],
   ['Conseils', '/conseils'],
   ['Contact', '/#contact'],
@@ -12,13 +13,14 @@ const links = [
 ];
 ---
 
-<header id="site-header" class="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
+<!-- --notice-offset: height of the visible part of the notice banner (see NoticeBanner.astro) -->
+<header id="site-header" class="fixed inset-x-0 top-[var(--notice-offset,0px)] z-50 px-3 pt-3 sm:px-6 sm:pt-4">
   <div class="glass mx-auto flex max-w-7xl items-center justify-between gap-4 rounded-full py-2.5 pl-5 pr-2.5 lg:grid lg:grid-cols-[1fr_auto_1fr]">
     <a href="/" class="text-gradient min-w-0 truncate text-lg font-semibold tracking-tight lg:justify-self-start">Cabinet Dentaire du Redon</a>
 
     <nav class="hidden items-center gap-0.5 lg:flex" aria-label="Navigation principale">
       {links.map(([label, href]) =>
-        href === '/#traitements' ? (
+        href === '/#specialites' ? (
           <div class="group relative">
             <a href={href} aria-haspopup="true" class="flex items-center gap-1 rounded-full px-2 py-2 text-sm font-medium xl:px-3 text-navy/75 transition group-hover:bg-white/70 group-hover:text-navy hover:bg-white/70 hover:text-navy">
               {label}
@@ -29,9 +31,9 @@ const links = [
             <div class="invisible absolute left-1/2 top-full w-[34rem] -translate-x-1/2 translate-y-1 pt-3 opacity-0 transition duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
               <div class="rounded-[1.75rem] bg-white/98 p-2.5 shadow-[0_30px_60px_-20px_rgba(10,35,88,0.45)] ring-1 ring-navy/5">
                 <ul class="grid grid-cols-2 gap-1">
-                  {treatments.map((t) => (
+                  {specialties.map((t) => (
                     <li>
-                      <a href={`/traitements/${t.slug}`} class="block rounded-2xl px-4 py-3 transition hover:bg-royal/5">
+                      <a href={`/specialites/${t.slug}`} class="block rounded-2xl px-4 py-3 transition hover:bg-royal/5">
                         <span class="block text-sm font-semibold text-navy">{t.title}</span>
                         <span class="mt-0.5 block text-xs leading-snug text-navy/60">{t.short}</span>
                       </a>
@@ -39,7 +41,7 @@ const links = [
                   ))}
                 </ul>
                 <a href={href} class="mt-1 flex items-center justify-between rounded-2xl bg-royal/5 px-4 py-3 text-sm font-semibold text-royal transition hover:bg-royal/10">
-                  Voir tous les traitements
+                  Voir toutes les spécialités
                   <svg class="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path d="M3 8h10m0 0L9 4m4 4L9 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                   </svg>
@@ -48,7 +50,14 @@ const links = [
             </div>
           </div>
         ) : (
-          <a href={href} class="rounded-full px-2 py-2 text-sm font-medium xl:px-3 text-navy/75 transition hover:bg-white/70 hover:text-navy">
+          <a
+            href={href}
+            class:list={[
+              'rounded-full px-2 py-2 text-sm font-medium xl:px-3 text-navy/75 transition hover:bg-white/70 hover:text-navy',
+              // Not enough room for every link just above the lg breakpoint: the emergency section stays reachable from the page.
+              href === '/#urgences' && 'max-[1150px]:hidden',
+            ]}
+          >
             {label}
           </a>
         )
@@ -84,13 +93,13 @@ const links = [
   <div id="mobile-menu" hidden class="glass mx-auto mt-2 max-w-7xl rounded-[2rem] p-3 lg:hidden">
     <ul class="grid gap-1 sm:grid-cols-2">
       {links.map(([label, href]) => (
-        <li class:list={[href === '/#traitements' && 'sm:col-span-2']}>
+        <li class:list={[href === '/#specialites' && 'sm:col-span-2']}>
           <a href={href} class="block rounded-2xl px-4 py-3 text-base font-medium text-navy hover:bg-white/70">{label}</a>
-          {href === '/#traitements' && (
+          {href === '/#specialites' && (
             <ul class="mb-1 ml-4 grid border-l border-navy/10 pl-2 sm:grid-cols-2">
-              {treatments.map((t) => (
+              {specialties.map((t) => (
                 <li>
-                  <a href={`/traitements/${t.slug}`} class="block rounded-xl px-3 py-2 text-sm text-navy/75 hover:bg-white/70 hover:text-navy">{t.title}</a>
+                  <a href={`/specialites/${t.slug}`} class="block rounded-xl px-3 py-2 text-sm text-navy/75 hover:bg-white/70 hover:text-navy">{t.title}</a>
                 </li>
               ))}
             </ul>

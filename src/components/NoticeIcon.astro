@@ -1,0 +1,12 @@
+---
+import { NOTICE_ICONS, type NoticeIconName } from '../../studio/shared/notices';
+
+interface Props {
+  icon: NoticeIconName;
+  class?: string;
+}
+
+const { icon, class: className } = Astro.props;
+---
+
+<svg class={className} viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={(NOTICE_ICONS[icon] ?? NOTICE_ICONS.info).markup} />
