@@ -1,0 +1,24 @@
+---
+/** Frosted check bubble shown before a treatment name (home page section and specialty pages). */
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+---
+
+<span aria-hidden="true" class:list={['treatment-check grid shrink-0 place-items-center rounded-full', className]}>
+  <svg class="size-1/2" viewBox="0 0 16 16" fill="none">
+    <path d="m3.5 8.5 3 3 6-7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+  </svg>
+</span>
+
+<style>
+  /* A light blue tint, a hairline border and a thin top highlight. */
+  .treatment-check {
+    color: var(--color-royal);
+    border: 1px solid rgb(39 89 165 / 0.14);
+    background: linear-gradient(180deg, rgb(84 162 217 / 0.12), rgb(39 89 165 / 0.16));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8);
+    backdrop-filter: blur(8px);
+  }
+</style>

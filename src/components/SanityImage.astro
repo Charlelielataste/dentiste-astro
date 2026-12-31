@@ -1,0 +1,31 @@
+---
+/**
+ * Image coming from Sanity: downloaded at build, converted to WebP and served by the host
+ * (the site never links to cdn.sanity.io, whose free plan caps the bandwidth).
+ * width / height: largest output size; without them, the original size is read at build (icons).
+ * sizes: displayed width (CSS `sizes` syntax); with it, smaller versions are generated too and the
+ * browser picks the one that fits the screen.
+ * Any other attribute (class, loading, fetchpriority…) is passed to the <img>.
+ */
+import { Image } from 'astro:assets';
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = Omit<HTMLAttributes<'img'>, 'src' | 'alt' | 'width' | 'height'> & {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  sizes?: string;
+};
+
+const { src, alt, width, height, sizes, ...attrs } = Astro.props;
+
+const STEPS = [320, 480, 640, 800, 1024, 1280, 1600];
+const widths = width && sizes ? [...STEPS.filter((w) => w < width), width] : undefined;
+---
+
+{width && height ? (
+  <Image src={src} alt={alt} width={width} height={height} widths={widths} sizes={sizes} {...attrs} />
+) : (
+  <Image src={src} alt={alt} inferSize {...attrs} />
+)}

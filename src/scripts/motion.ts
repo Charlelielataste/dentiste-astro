@@ -8,57 +8,60 @@ gsap.registerPlugin(ScrollTrigger);
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 if (!reduce) {
-  // Smooth scroll (Lenis) branché sur le ticker GSAP
+  // Smooth scroll (Lenis) driven by the GSAP ticker
   const lenis = new Lenis({ lerp: 0.1, anchors: true });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
 
-  // Titre du hero : révélation mot par mot
-  gsap.fromTo(
-    '.word-in',
-    { yPercent: 115, autoAlpha: 0 },
-    { yPercent: 0, autoAlpha: 1, duration: 1.1, ease: 'power4.out', stagger: 0.08, delay: 0.1 },
-  );
-
-  // Reveals au scroll
-  gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
+  // Entrances are skipped when going back to a page: replaying them would shift the restored scroll position
+  if (!document.documentElement.classList.contains('restored')) {
+    // Hero title: word-by-word reveal
     gsap.fromTo(
-      el,
-      { autoAlpha: 0, y: 36 },
-      {
-        autoAlpha: 1,
-        y: 0,
-        duration: 0.95,
-        ease: 'power3.out',
-        delay: Number(el.dataset.delay ?? 0),
-        scrollTrigger: { trigger: el, start: 'top 90%', once: true },
-      },
+      '.word-in',
+      { yPercent: 115, autoAlpha: 0 },
+      { yPercent: 0, autoAlpha: 1, duration: 1.1, ease: 'power4.out', stagger: 0.08, delay: 0.1 },
     );
-  });
 
-  // Compteurs animés
-  gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el) => {
-    const to = Number(el.dataset.count);
-    const state = { v: 0 };
-    el.textContent = '0';
-    ScrollTrigger.create({
-      trigger: el,
-      start: 'top 92%',
-      once: true,
-      onEnter: () =>
-        gsap.to(state, {
-          v: to,
-          duration: 1.8,
-          ease: 'power2.out',
-          onUpdate: () => {
-            el.textContent = String(Math.round(state.v));
-          },
-        }),
+    // Scroll reveals
+    gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
+      gsap.fromTo(
+        el,
+        { autoAlpha: 0, y: 36 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.95,
+          ease: 'power3.out',
+          delay: Number(el.dataset.delay ?? 0),
+          scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+        },
+      );
     });
-  });
 
-  // Parallax léger
+    // Animated counters
+    gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el) => {
+      const to = Number(el.dataset.count);
+      const state = { v: 0 };
+      el.textContent = '0';
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 92%',
+        once: true,
+        onEnter: () =>
+          gsap.to(state, {
+            v: to,
+            duration: 1.8,
+            ease: 'power2.out',
+            onUpdate: () => {
+              el.textContent = String(Math.round(state.v));
+            },
+          }),
+      });
+    });
+  }
+
+  // Subtle parallax
   gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach((el) => {
     const speed = Number(el.dataset.parallax ?? 0.1);
     gsap.fromTo(
@@ -72,7 +75,7 @@ if (!reduce) {
     );
   });
 
-  // Parallax souris sur la scène 3D du hero (souris uniquement)
+  // Mouse parallax on the hero 3D scene (mouse only)
   const hero = document.querySelector<HTMLElement>('[data-hero]');
   if (hero && window.matchMedia('(pointer: fine)').matches) {
     const layers = Array.from(hero.querySelectorAll<HTMLElement>('[data-depth]')).map((el) => ({

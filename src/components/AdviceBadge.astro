@@ -1,0 +1,19 @@
+---
+import { getAdviceCategories } from '../lib/content';
+import type { AdviceCategory } from '../data/content';
+
+interface Props {
+  category: AdviceCategory;
+  class?: string;
+}
+
+const { category, class: className = '' } = Astro.props;
+const badge = (await getAdviceCategories()).find((c) => c.id === category)?.badge;
+
+const colors: Record<AdviceCategory, string> = {
+  postOperative: 'bg-royal/10 text-royal ring-royal/15',
+  hygiene: 'bg-copper/10 text-[#8a5540] ring-copper/20',
+};
+---
+
+<span class:list={['inline-flex w-fit items-center rounded-full px-3 py-1 text-xs font-semibold ring-1', colors[category], className]}>{badge}</span>

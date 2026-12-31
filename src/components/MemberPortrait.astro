@@ -1,0 +1,44 @@
+---
+import SanityImage from './SanityImage.astro';
+/** 4:5 member portrait: the Sanity photo if there is one, otherwise a gradient with the initials. */
+import Glass from './Glass.astro';
+import type { Member } from '../data/content';
+
+interface Props {
+  member: Member;
+  /** Varies the tint of the fallback gradient. */
+  index?: number;
+  class?: string;
+  loading?: 'lazy' | 'eager';
+  /** Displayed width (CSS `sizes`): team cards by default. */
+  sizes?: string;
+}
+
+const { member, index = 0, class: className, loading = 'lazy', sizes = '15rem' } = Astro.props;
+
+const tints = ['from-sky/70 to-royal', 'from-mist to-ocean', 'from-royal/80 to-navy', 'from-sky/60 to-ocean'];
+const initials = [member.firstName, member.lastName]
+  .filter(Boolean)
+  .map((p) => p[0])
+  .join('');
+---
+
+<div class:list={['relative aspect-[4/5] overflow-hidden', !member.photo && ['bg-gradient-to-br', tints[index % tints.length]], className]}>
+  {member.photo ? (
+    <SanityImage
+      src={member.photo.src}
+      alt={member.photo.alt}
+      width={800}
+      height={1000}
+      sizes={sizes}
+      loading={loading}
+      class="size-full object-cover transition duration-700 group-hover:scale-105"
+    />
+  ) : (
+    <>
+      <Glass kind="tooth" shadow={false} class="absolute -right-6 -top-4 w-2/3 opacity-30 transition duration-700 group-hover:rotate-6 group-hover:scale-110" />
+      <span aria-hidden="true" class="absolute bottom-3 left-4 text-6xl font-semibold tracking-[-0.04em] text-white/90">{initials}</span>
+      <span class="absolute right-3 top-3 rounded-full bg-white/80 px-2.5 py-1 text-[0.7rem] font-medium text-navy">Photo à venir</span>
+    </>
+  )}
+</div>

@@ -1,83 +1,156 @@
 ---
 import SectionHead from './SectionHead.astro';
 import Button from './Button.astro';
-import { getSettings } from '../lib/content';
+import OfficeMap from './OfficeMap.astro';
+import { getClosure, getSettings } from '../lib/content';
+import { formatTime } from '../lib/opening';
 
 const settings = await getSettings();
-const field =
-  'w-full rounded-2xl border border-navy/10 bg-white/80 px-4 py-3.5 text-base outline-none transition placeholder:text-navy/35 focus:border-royal focus:ring-4 focus:ring-sky/25';
+// Read by the script below: the status is computed in the browser, at the time of the visit.
+const closure = await getClosure();
+
+const transportColors: Record<string, string> = {
+  metro: 'from-royal to-navy',
+  bus: 'from-sky to-royal',
+  tram: 'from-ocean to-sky',
+};
+const transportIcons: Record<string, string> = {
+  // Train front leaving a tunnel
+  metro: 'M2.5 17V9.5a7.5 7.5 0 0 1 15 0V17M6 8.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2V13a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 6 13ZM6 10.5h8M7.5 14.5 6 17M12.5 14.5 14 17',
+  // Bus front with mirrors and wheels
+  bus: 'M4 5.5A2.5 2.5 0 0 1 6.5 3h7A2.5 2.5 0 0 1 16 5.5V15H4ZM4 10.5h12M6 15v2M14 15v2M6.8 12.8h.01M13.2 12.8h.01M2 7v2.5M18 7v2.5',
+  // Tram front with pantograph
+  tram: 'M7 1.5h6M10 1.5V5M5 7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6.5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM5 10.5h10M7.8 13h.01M12.2 13h.01M7 15.5 5.5 18M13 15.5l1.5 2.5',
+};
+const accessIcons: Record<string, string> = {
+  // Open door on a floor line
+  groundFloor: 'M2.5 17h15M5 17V4.5A1.5 1.5 0 0 1 6.5 3h7A1.5 1.5 0 0 1 15 4.5V17M12 10.2h.01',
+  // Person in a wheelchair
+  wheelchair: 'M8.5 3.2h.01M8.5 6.5v5.5h4.5l2 4.5h1.5M8.5 8.8h4M6 9.8a4.2 4.2 0 1 0 5.8 5.2',
+  // "P" in a rounded square
+  parking: 'M5.5 3h9A2.5 2.5 0 0 1 17 5.5v9a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 3 14.5v-9A2.5 2.5 0 0 1 5.5 3ZM8 14V6.5h2.6a2.3 2.3 0 0 1 0 4.6H8',
+};
 ---
 
-<section id="contact" class="scroll-mt-24 py-24 sm:py-32">
+<section id="contact" class="scroll-mt-24 py-20 sm:py-24">
   <div class="mx-auto max-w-7xl px-5 sm:px-8">
-    <SectionHead eyebrow="Accès & contact" title="Venez nous rencontrer." />
+    <SectionHead eyebrow="Contact" title="Venez nous rencontrer." />
 
     <div class="mt-14 grid gap-6 lg:grid-cols-2">
       <div data-reveal class="grid gap-6">
-        <div class="glass rounded-[2rem] p-8">
-          <h3 class="text-sm font-semibold uppercase tracking-[0.14em] text-royal">Adresse</h3>
-          <address class="mt-3 text-xl font-semibold not-italic leading-snug tracking-tight">
-            {settings.address.street}<br />{settings.address.zip} {settings.address.city}
-          </address>
-          <ul class="mt-4 space-y-1 text-sm text-navy/70">
-            {settings.access.map((a) => <li>• {a}</li>)}
-          </ul>
-          <div class="mt-6"><Button href={settings.mapsUrl} variant="ghost" external>Itinéraire</Button></div>
+        <div class="rounded-[2rem] bg-gradient-to-br from-navy via-royal to-sky p-8 text-white">
+          <h3 class="text-sm font-semibold uppercase tracking-[0.14em] text-mist">Rendez-vous</h3>
+          <p class="mt-3 text-xl font-semibold leading-snug tracking-tight">Rendez-vous uniquement par téléphone</p>
+          <div class="mt-6">
+            <Button href={settings.phoneHref} variant="light" arrow={false}>
+              <svg class="size-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5 3h3l1.5 4-2 1.2a10 10 0 0 0 4.3 4.3L13 10.5l4 1.5v3a2 2 0 0 1-2 2A12 12 0 0 1 3 5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path>
+              </svg>
+              {settings.phone}
+            </Button>
+          </div>
         </div>
 
         <div class="grid gap-6 sm:grid-cols-2">
           <div class="glass rounded-[2rem] p-8">
-            <h3 class="text-sm font-semibold uppercase tracking-[0.14em] text-royal">Horaires</h3>
-            <ul class="mt-3 space-y-3">
-              {settings.hours.map((h) => (
-                <li><span class="block text-sm text-navy/60">{h.days}</span><span class="text-lg font-semibold tracking-tight">{h.time}</span></li>
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold uppercase tracking-[0.14em] text-royal">Horaires</h3>
+              {/* Filled in by the script below: the status depends on the visit time */}
+              <span data-opening-badge data-closure={JSON.stringify(closure && { startsOn: closure.startsOn, endsOn: closure.endsOn })} hidden class="group/badge inline-flex items-center gap-1.5 rounded-full bg-navy/5 px-2.5 py-1 text-xs font-semibold leading-5 text-navy/70 data-open:bg-emerald-100 data-open:text-emerald-800">
+                <span class="size-1.5 animate-pulse-ring rounded-full [--pulse-reach:5px] bg-current text-navy/40 group-data-open/badge:text-emerald-600"></span>
+                <span data-opening-label></span>
+              </span>
+            </div>
+            <ul class="mt-4 space-y-4">
+              {settings.hours.map((h, i) => (
+                <li class="flex items-center gap-3">
+                  <span class:list={['grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br text-white shadow-[0_10px_20px_-10px_rgba(39,89,165,0.8)]', i === 0 ? 'from-royal to-navy' : 'from-sky to-royal']}>
+                    <svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="10" cy="10" r="7.5"></circle>
+                      <path d="M10 5.5V10l3 2"></path>
+                    </svg>
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block text-sm text-navy/60">{h.days}</span>
+                    <span class="mt-0.5 block font-semibold leading-tight tracking-tight">{formatTime(h.opens)} – {formatTime(h.closes)}</span>
+                  </span>
+                </li>
               ))}
             </ul>
+            <p data-opening-detail hidden class="mt-4 rounded-2xl bg-royal/5 px-4 py-3 text-center text-sm font-semibold text-royal"></p>
           </div>
           <div class="glass rounded-[2rem] p-8">
             <h3 class="text-sm font-semibold uppercase tracking-[0.14em] text-royal">Transports</h3>
-            <ul class="mt-3 space-y-2 text-sm text-navy/75">
-              {settings.transport.map((t) => <li>{t}</li>)}
+            <ul class="mt-4 space-y-4">
+              {settings.transport.map((t) => (
+                <li class="flex items-center gap-3">
+                  <span class:list={['grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br text-white shadow-[0_10px_20px_-10px_rgba(39,89,165,0.8)]', transportColors[t.mode]]}>
+                    <svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d={transportIcons[t.mode]}></path>
+                    </svg>
+                  </span>
+                  <span class="min-w-0">
+                    <span class="flex items-center gap-1.5 text-sm text-navy/60">
+                      {t.label}
+                      <span class="rounded-md bg-royal/10 px-1.5 text-xs font-semibold leading-5 text-royal">{t.line}</span>
+                    </span>
+                    <span class="mt-0.5 block font-semibold leading-tight tracking-tight">{t.stop}</span>
+                  </span>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
       </div>
 
-      <form data-reveal data-delay="0.1" data-demo-form class="glass rounded-[2rem] p-8 sm:p-10" action="#" method="post">
-        <h3 class="text-2xl font-semibold tracking-tight">Contactez-nous</h3>
-        <p class="mt-2 text-sm text-navy/65">
-          Pour une urgence, appelez le <a class="font-semibold text-royal" href={settings.phoneHref}>{settings.phone}</a>.
-          Merci de ne pas transmettre d'informations médicales par ce formulaire.
-        </p>
-        <div class="mt-6 grid gap-4">
-          <div class="grid gap-4 sm:grid-cols-2">
-            <label class="grid gap-1.5 text-sm font-medium">Nom<input class={field} type="text" name="nom" autocomplete="name" required placeholder="Votre nom" /></label>
-            <label class="grid gap-1.5 text-sm font-medium">Téléphone<input class={field} type="tel" name="tel" autocomplete="tel" placeholder="06 00 00 00 00" /></label>
-          </div>
-          <label class="grid gap-1.5 text-sm font-medium">E-mail<input class={field} type="email" name="email" autocomplete="email" required placeholder="vous@exemple.fr" /></label>
-          <label class="grid gap-1.5 text-sm font-medium">Message<textarea class={field} name="message" rows="4" required placeholder="Comment pouvons-nous vous aider ?"></textarea></label>
-          <label class="flex items-start gap-3 text-xs leading-relaxed text-navy/65">
-            <input type="checkbox" required class="mt-0.5 size-4 accent-royal" />
-            J'accepte que ces informations soient utilisées pour répondre à ma demande. (Texte RGPD à rédiger avec le cabinet.)
-          </label>
-          <button
-            type="submit"
-            class="rounded-full bg-gradient-to-b from-royal to-navy px-6 py-3.5 font-semibold text-white shadow-[0_14px_30px_-10px_rgba(39,89,165,0.7)] transition hover:-translate-y-0.5"
-          >
-            Envoyer
-          </button>
-          <p data-demo-note hidden class="rounded-2xl bg-sky/15 px-4 py-3 text-sm text-royal">Formulaire de démonstration : l'envoi sera branché ultérieurement.</p>
+      <div data-reveal data-delay="0.1" class="glass flex flex-col gap-6 rounded-[2rem] p-8">
+        <div>
+          <h3 class="text-sm font-semibold uppercase tracking-[0.14em] text-royal">Adresse</h3>
+          <address class="mt-3 text-xl font-semibold not-italic leading-snug tracking-tight">
+            {settings.address.street}<br class="sm:hidden" /><span class="hidden sm:inline">, </span>{settings.address.zip} {settings.address.city}
+          </address>
+          <ul class="mt-4 flex flex-wrap gap-2">
+            {settings.access.map((a) => (
+              <li class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-royal/8 py-1.5 pl-2.5 pr-3 text-xs font-semibold text-royal">
+                <svg class="size-4 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d={accessIcons[a.type]}></path>
+                </svg>
+                {a.label}
+              </li>
+            ))}
+          </ul>
         </div>
-      </form>
+        <OfficeMap
+          {...settings.coordinates}
+          title={`Carte : ${settings.address.street}, ${settings.address.zip} ${settings.address.city}`}
+          class="h-72 w-full lg:h-auto lg:min-h-52 lg:flex-1"
+        />
+        <Button href={settings.mapsUrl} class="w-full" external>Itinéraire</Button>
+      </div>
     </div>
   </div>
 </section>
 
 <script>
-  const form = document.querySelector<HTMLFormElement>('[data-demo-form]');
-  const note = form?.querySelector<HTMLElement>('[data-demo-note]');
-  form?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (note) note.hidden = false;
-  });
+  import { settings } from '../data/content';
+  import { getOpeningStatus } from '../lib/opening';
+
+  const badge = document.querySelector<HTMLElement>('[data-opening-badge]');
+  const label = document.querySelector<HTMLElement>('[data-opening-label]');
+  const detail = document.querySelector<HTMLElement>('[data-opening-detail]');
+
+  function updateStatus() {
+    if (!badge || !label || !detail) return;
+    const status = getOpeningStatus(settings.hours, JSON.parse(badge.dataset.closure || 'null'));
+    badge.toggleAttribute('data-open', status.isOpen);
+    label.textContent = status.isOpen ? 'Ouvert' : 'Fermé';
+    detail.textContent = status.detail;
+    badge.hidden = false;
+    detail.hidden = !status.detail;
+  }
+
+  if (badge) {
+    updateStatus();
+    setInterval(updateStatus, 60_000);
+  }
 </script>

@@ -1,0 +1,128 @@
+---
+import { getPopup } from '../lib/content';
+import NoticeIcon from './NoticeIcon.astro';
+
+/** The only pop-up, blue. Its dates are checked again in the browser. */
+const n = await getPopup();
+
+---
+
+{
+  n && (
+    <dialog
+      data-notice-popup
+      data-notice={n.id}
+      data-starts={n.startsOn}
+      data-ends={n.endsOn}
+      aria-labelledby={`notice-${n.id}-title`}
+      class="notice-dialog m-auto max-h-[calc(100dvh-2rem)] w-[min(30rem,calc(100vw-2rem))] overflow-visible bg-transparent p-0 text-navy backdrop:bg-navy/35 backdrop:backdrop-blur-[3px]"
+    >
+      <div class="relative isolate max-h-[calc(100dvh-2rem)] overflow-y-auto overflow-x-hidden rounded-[2rem] outline-none bg-white p-7 shadow-[0_40px_90px_-30px_rgba(10,35,88,0.6)] ring-1 ring-navy/5 in-[.is-sheet]:max-h-[70dvh] in-[.is-sheet]:rounded-[1.75rem] in-[.is-sheet]:p-5 in-[.is-sheet]:pr-12 in-[.is-sheet]:shadow-[0_24px_60px_-18px_rgba(10,35,88,0.55)] in-[.is-sheet]:ring-navy/10 sm:p-9">
+        <div aria-hidden="true" class="absolute -right-16 -top-20 -z-10 size-56 rounded-full bg-sky/25 blur-3xl" />
+
+        <form method="dialog">
+          <button
+            type="submit"
+            aria-label="Fermer"
+            class="absolute right-4 top-4 grid size-10 in-[.is-sheet]:right-2 in-[.is-sheet]:top-2 place-items-center rounded-full text-navy/50 transition hover:bg-navy/5 hover:text-navy"
+          >
+            <svg class="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+        </form>
+
+        <span class="grid size-14 place-items-center rounded-2xl bg-gradient-to-br from-sky to-royal text-white shadow-[0_14px_28px_-12px_rgba(10,35,88,0.55)] in-[.is-sheet]:hidden">
+          <NoticeIcon icon={n.icon} class="size-7" />
+        </span>
+
+        <p class="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-royal in-[.is-sheet]:mt-0">Information du cabinet</p>
+        <h2 id={`notice-${n.id}-title`} class="mt-2 text-balance text-2xl font-semibold leading-tight tracking-tight in-[.is-sheet]:mt-1 in-[.is-sheet]:text-lg sm:text-[1.75rem]">
+          {n.title}
+        </h2>
+        <div class="mt-4 space-y-3 text-[0.95rem] leading-relaxed text-navy/70 in-[.is-sheet]:mt-2 in-[.is-sheet]:space-y-2 in-[.is-sheet]:text-sm">
+          {n.message.split(/\n\s*\n/).map((paragraph) => <p>{paragraph.trim()}</p>)}
+        </div>
+
+        <div class="mt-8 flex flex-col-reverse gap-2.5 in-[.is-sheet]:mt-4 in-[.is-sheet]:flex-row-reverse in-[.is-sheet]:justify-end in-[.is-sheet]:gap-2 sm:flex-row sm:justify-end">
+          <form method="dialog">
+            <button
+              type="submit"
+              class:list={[
+                'w-full rounded-full px-6 py-3 text-sm font-semibold transition in-[.is-sheet]:px-4 in-[.is-sheet]:py-2.5',
+                // Only action of the pop-up: it takes the primary button style.
+                n.link
+                  ? 'text-navy/75 ring-1 ring-navy/10 hover:bg-navy/5 hover:text-navy'
+                  : 'bg-gradient-to-b from-royal to-navy text-white shadow-[0_10px_24px_-10px_rgba(39,89,165,0.8)] hover:-translate-y-0.5',
+              ]}
+            >
+              J’ai compris
+            </button>
+          </form>
+          {n.link && (
+            <a
+              href={n.link.href}
+              target={n.link.external ? '_blank' : undefined}
+              rel={n.link.external ? 'noopener' : undefined}
+              data-notice-link
+              class="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-royal to-navy px-6 py-3 in-[.is-sheet]:px-4 in-[.is-sheet]:py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(39,89,165,0.8)] transition hover:-translate-y-0.5"
+            >
+              {n.link.label}
+              <svg class="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8h10m0 0L9 4m4 4L9 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          )}
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
+<script>
+  import { DISMISSED_POPUP_KEY, isLive, parisToday } from '../lib/notices';
+
+  /** Delay before the pop-up opens: the visitor sees the page first. */
+  const OPEN_DELAY_MS = 1200;
+  /**
+   * Below the sm breakpoint: a card at the bottom of the screen, without the dimmed backdrop.
+   * A window covering the page on arrival is what Google penalises on mobile ("intrusive interstitials").
+   */
+  const sheet = matchMedia('(max-width: 639.98px)').matches;
+
+  const today = parisToday();
+  /** Id of the last pop-up the visitor closed: one entry only, replaced by the next one. */
+  const closedId = (() => {
+    try {
+      return localStorage.getItem(DISMISSED_POPUP_KEY);
+    } catch {
+      return null;
+    }
+  })();
+
+  // Shown when live today and not closed yet by the visitor.
+  const dialog = document.querySelector<HTMLDialogElement>('[data-notice-popup]');
+
+  if (dialog && isLive({ startsOn: dialog.dataset.starts, endsOn: dialog.dataset.ends }, today) && dialog.dataset.notice !== closedId) {
+    dialog.addEventListener('close', () => {
+      try {
+        localStorage.setItem(DISMISSED_POPUP_KEY, dialog.dataset.notice!);
+      } catch {}
+    });
+    // Click on the dimmed backdrop (outside the card) closes it, like Escape.
+    dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+    // Same-page links (#urgences…) would stay hidden behind the dialog.
+    dialog.querySelector('[data-notice-link]')?.addEventListener('click', () => dialog.close());
+
+    // Not modal on mobile: Escape is not handled by the browser there.
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && dialog.open && dialog.close());
+
+    setTimeout(() => {
+      if (!sheet) return dialog.showModal();
+      dialog.classList.add('is-sheet');
+      dialog.show();
+      // The card must not take the focus away from the page the visitor is reading.
+      (document.activeElement as HTMLElement | null)?.blur();
+    }, OPEN_DELAY_MS);
+  }
+</script>

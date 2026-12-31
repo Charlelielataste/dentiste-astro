@@ -1,25 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
-import Stats from '../components/Stats.astro';
-import About from '../components/About.astro';
 import Team from '../components/Team.astro';
 import Specialties from '../components/Specialties.astro';
 import Technologies from '../components/Technologies.astro';
 import Treatments from '../components/Treatments.astro';
-import Values from '../components/Values.astro';
-import Conseils from '../components/Conseils.astro';
-import Urgences from '../components/Urgences.astro';
+import Advice from '../components/Advice.astro';
 import Contact from '../components/Contact.astro';
+import Emergency from '../components/Emergency.astro';
 import { getSettings } from '../lib/content';
 
 const settings = await getSettings();
 
-// Données structurées pour le SEO local
+// Structured data for local SEO
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Dentist',
-  name: 'Cabinet dentaire SuperDent',
+  name: 'Cabinet Dentaire du Redon',
   telephone: settings.phone,
   url: 'https://superdent.example/',
   address: {
@@ -37,19 +34,16 @@ const jsonLd = {
 ---
 
 <Base
-  title="Dentiste Marseille | Cabinet dentaire SuperDent"
-  description="Cabinet dentaire SuperDent à Marseille : implantologie, orthodontie, esthétique, parodontologie, pédodontie. Prenez rendez-vous en ligne."
+  title="Dentiste Marseille | Cabinet Dentaire du Redon"
+  description="Cabinet Dentaire du Redon à Marseille : implantologie, orthodontie, esthétique, parodontologie, pédodontie. Prenez rendez-vous."
   jsonLd={jsonLd}
 >
   <Hero />
-  <Stats />
-  <About />
   <Team />
-  <Specialties />
   <Technologies />
+  <Specialties />
   <Treatments />
-  <Values />
-  <Conseils />
-  <Urgences />
+  <Advice />
   <Contact />
+  <Emergency />
 </Base>
